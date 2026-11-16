@@ -131,12 +131,6 @@ input[type=range]{flex:1;accent-color:var(--acc)}
 .demo{display:flex;align-items:center;gap:12px;padding:10px;background:#fff;border:1px solid #e6e2d9;border-radius:12px;margin-bottom:8px}
 .demo .tx{flex:1;min-width:0}
 .demo .tx b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pin{display:flex;flex-direction:column;align-items:center;padding:20px 0}
-.dots{display:flex;gap:14px;margin:16px 0 22px}
-.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc)}
-.dots i.f{background:var(--acc)}
-.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
-.pad button{height:56px;border-radius:14px;border:1px solid #e0dcd2;background:#fff;font-size:22px}
 .ov{position:fixed;inset:0;background:rgba(20,18,14,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#faf9f6;width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 16px 28px}
 .sheet h3{margin:0 0 12px;font-size:17px}
@@ -189,16 +183,17 @@ function seed(){
       {id:'e',type:'text',x:250,y:24,text:'●',size:64,color:'#e8c48f',bold:false,font:'Noto Sans JP'}]}},
   ];
   return {cards,wallet:[
-    {cardId:'komorebi',at:now-2*DAY,fav:true,secret:false,folders:[]},
-    {cardId:'suzunari',at:now-12*DAY,fav:false,secret:false,folders:['f1']},
-  ],folders:[{id:'f1',name:'旅行先'}],pin:null};
+    {cardId:'komorebi',at:now-2*DAY,fav:true,folders:[]},
+    {cardId:'suzunari',at:now-12*DAY,fav:false,folders:['f1']},
+  ],folders:[{id:'f1',name:'旅行先'}]};
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.cards)S=seed();
+S.wallet.forEach(w=>delete w.secret);delete S.pin;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('この端末の保存容量がいっぱいです');return false}}
 
-const U={mode:'shop',shop:{view:'list',id:null},user:{view:'wallet',id:null,folder:'all'},edit:null,sel:null,unlocked:false,pinBuf:'',pinFirst:null,pending:null};
+const U={mode:'shop',shop:{view:'list',id:null},user:{view:'wallet',id:null,folder:'all'},edit:null,sel:null,pending:null};
 let lastW=fullW(),drag=null;
 
 const card=id=>S.cards.find(c=>c.id===id);
@@ -327,7 +322,7 @@ function userScreen(){
   if(v==='scan')return scanScreen();
   if(v==='detail'&&card(U.user.id)&&went(U.user.id))return userDetail(card(U.user.id),went(U.user.id));
   const f=U.user.folder;
-  const chips=[['all','すべて'],['fav','★ お気に入り'],['date','取得日別'],['place','場所別'],...S.folders.map(x=>['f:'+x.id,x.name]),['secret','🔒 シークレット']];
+  const chips=[['all','すべて'],['fav','★ お気に入り'],['date','取得日別'],['place','場所別'],...S.folders.map(x=>['f:'+x.id,x.name])];
   return `<div class="bar"><h1>マイカード</h1><button class="btn pri" data-a="scan">QRを読み取る</button></div>
   <div class="chips">${chips.map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-a="folder" data-v="${k}">${esc(l)}</button>`).join('')}<button class="chip" data-a="folder-new">＋ フォルダ</button></div>
   ${walletBody(f)}`;
@@ -339,8 +334,7 @@ function witem(w){
 }
 function groups(list,keyFn){const m=new Map();list.forEach(w=>{const k=keyFn(w);if(!m.has(k))m.set(k,[]);m.get(k).push(w)});return m}
 function walletBody(f){
-  if(f==='secret')return secretBody();
-  const pub=entries().filter(w=>!w.secret);
+  const pub=entries();
   let list=pub,head='';
   if(f==='fav')list=pub.filter(w=>w.fav);
   if(f.startsWith('f:')){const id=f.slice(2),fo=S.folders.find(x=>x.id===id);list=pub.filter(w=>w.folders.includes(id));
@@ -358,25 +352,13 @@ function emptyW(f){
   const msg=f==='fav'?'お気に入りはまだありません。<br>カードを開いて「お気に入り」を押すとここに入ります。':f&&f.startsWith('f:')?'このフォルダは空です。<br>カードを開いて「フォルダ」から追加できます。':'まだカードがありません。<br>お店のQRコードを読み取ってみましょう。';
   return `<div class="empty">${msg}</div>`;
 }
-function secretBody(){
-  if(!S.pin||!U.unlocked){
-    const setting=!S.pin,confirm=setting&&U.pinFirst;
-    const t=setting?(confirm?'確認のため、もう一度入力してください':'シークレットフォルダ用の<br>4桁の暗証番号を決めてください'):'暗証番号を入力してください';
-    return `<div class="pin"><div style="font-size:34px">🔒</div><p class="muted" style="text-align:center;margin:8px 0 0">${t}</p>
-    <div class="dots">${[0,1,2,3].map(i=>`<i class="${i<U.pinBuf.length?'f':''}"></i>`).join('')}</div>
-    <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pin" data-v="${k}">${k}</button>`).join('')}</div></div>`;
-  }
-  const list=entries().filter(w=>w.secret);
-  return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="muted">ここのカードは、ほかのフォルダには表示されません。</span><button class="btn sm" data-a="lock">ロック</button></div>
-  ${list.length?`<div class="list">${list.map(witem).join('')}</div>`:'<div class="empty">シークレットのカードはありません。<br>カードを開いて「シークレットへ」を押すと移動できます。</div>'}`;
-}
 function userDetail(c,w){
   const rows=[['業種',c.category],['エリア',c.area],['住所',c.address],['電話',c.tel],['営業時間',c.hours],['Web・SNS',c.web]].filter(r=>r[1]);
   const fnames=S.folders.filter(f=>w.folders.includes(f.id)).map(f=>f.name);
   return `<div class="bar"><button class="back" data-a="back-user">← 戻る</button><h2>${esc(c.name)}</h2><span class="sp"></span></div>
   ${cardBox(c,fullW())}
   <div class="sec acts"><button class="btn ${w.fav?'on':''}" data-a="fav" data-id="${c.id}">${w.fav?'★ お気に入り済み':'☆ お気に入り'}</button><button class="btn" data-a="folders" data-id="${c.id}">フォルダ${fnames.length?`（${fnames.length}）`:''}</button>
-  <button class="btn" data-a="secret" data-id="${c.id}">${w.secret?'シークレットから戻す':'🔒 シークレットへ'}</button><button class="btn danger" data-a="remove-w" data-id="${c.id}">カードを削除</button></div>
+  <button class="btn danger" data-a="remove-w" data-id="${c.id}" style="grid-column:1/-1">カードを削除</button></div>
   ${c.offers.length?`<div class="sec"><h3>お店からのおすすめ</h3>${c.offers.slice().sort((a,b)=>b.at-a.at).map(o=>offerHtml(o,false)).join('')}</div>`:''}
   ${rows.length?`<div class="sec"><h3>お店の情報</h3><dl class="info-list" style="margin:0">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`:''}
   <div class="sec"><h3>このカードについて</h3><dl class="info-list" style="margin:0"><div><dt>取得日時</dt><dd>${fmtDT(w.at)}</dd></div><div><dt>場所</dt><dd>${esc(c.area||'未設定')}</dd></div>${fnames.length?`<div><dt>フォルダ</dt><dd>${fnames.map(esc).join('、')}</dd></div>`:''}</dl>
@@ -395,7 +377,7 @@ function addToWallet(id){
   const c=card(id);
   if(!c){toast('このカードは見つかりませんでした');return}
   if(went(id)){toast('このカードはすでに保存されています');U.user={view:'detail',id,folder:U.user.folder};render();return}
-  S.wallet.push({cardId:id,at:Date.now(),fav:false,secret:false,folders:[]});save();
+  S.wallet.push({cardId:id,at:Date.now(),fav:false,folders:[]});save();
   U.user={view:'detail',id,folder:U.user.folder};render();window.scrollTo(0,0);
   modal(`<h3>カードを保存しました</h3>${cardBox(c,Math.min(fullW(),448))}<p class="muted">「取得日別」「場所別（${esc(c.area||'エリア未設定')}）」に自動で整理されます。</p><div class="acts"><button class="btn" data-a="fav" data-id="${id}" data-close="1">☆ お気に入りに追加</button><button class="btn pri" data-a="close">OK</button></div>`,true);
 }
@@ -440,7 +422,7 @@ function folderModal(id){
 const act={
   mode:d=>{U.mode=d.v;closeModal();render();window.scrollTo(0,0)},
   reset:()=>modal(`<h3>デモデータをリセットしますか？</h3><p class="muted">作成したカードや保存したカードは消えて、最初の状態に戻ります。</p><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn pri" data-a="reset-ok">リセット</button></div>`,true),
-  'reset-ok':()=>{S=seed();save();U.unlocked=false;U.shop={view:'list'};U.user={view:'wallet',folder:'all'};closeModal();render()},
+  'reset-ok':()=>{S=seed();save();U.shop={view:'list'};U.user={view:'wallet',folder:'all'};closeModal();render()},
   'new-card':()=>{U.edit=newDraft();U.sel=null;U.shop.view='edit';render();window.scrollTo(0,0)},
   'open-shop':d=>{U.shop={view:'detail',id:d.id};render();window.scrollTo(0,0)},
   'back-shop':()=>{U.shop={view:'list'};render()},
@@ -483,30 +465,18 @@ const act={
   scan:()=>{U.user.view='scan';render();window.scrollTo(0,0)},
   'back-user':()=>{U.user.view='wallet';render()},
   'demo-scan':d=>addToWallet(d.id),
-  folder:d=>{U.user.folder=d.v;U.pinBuf='';U.pinFirst=null;render()},
+  folder:d=>{U.user.folder=d.v;render()},
   'folder-new':()=>modal(`<h3>新しいフォルダ</h3><label class="field"><span>フォルダ名</span><input id="nf2" maxlength="20" placeholder="例：仕事用、行きたいお店"></label><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn pri" data-a="folder-create">作成</button></div>`),
   'folder-create':()=>{const n=$('nf2').value.trim();if(!n){toast('フォルダ名を入力してください');return}const id=uid();S.folders.push({id,name:n});save();closeModal();U.user.folder='f:'+id;render()},
   'folder-del':d=>{S.folders=S.folders.filter(f=>f.id!==d.id);S.wallet.forEach(w=>w.folders=w.folders.filter(x=>x!==d.id));save();U.user.folder='all';render();toast('フォルダを削除しました（カードは残ります）')},
   'open-w':d=>{U.user={view:'detail',id:d.id,folder:U.user.folder};render();window.scrollTo(0,0)},
   fav:d=>{const w=went(d.id);w.fav=!w.fav;save();if(d.close)closeModal();render();toast(w.fav?'お気に入りに追加しました':'お気に入りから外しました')},
-  secret:d=>{const w=went(d.id);w.secret=!w.secret;save();if(w.secret){U.user={view:'wallet',folder:'secret'};}render();toast(w.secret?'シークレットに移しました':'シークレットから戻しました')},
   'remove-w':d=>modal(`<h3>カードを削除しますか？</h3><p class="muted">もう一度お店のQRコードを読み取れば、また保存できます。</p><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn danger" data-a="remove-ok" data-id="${d.id}">削除する</button></div>`,true),
   'remove-ok':d=>{S.wallet=S.wallet.filter(w=>w.cardId!==d.id);save();closeModal();U.user.view='wallet';render()},
   folders:d=>folderModal(d.id),
   ftoggle:d=>{const w=went(d.id);w.folders=w.folders.includes(d.fid)?w.folders.filter(x=>x!==d.fid):[...w.folders,d.fid];save()},
   fcreate:d=>{const n=$('nf').value.trim();if(!n)return;const id=uid();S.folders.push({id,name:n});went(d.id).folders.push(id);save();folderModal(d.id)},
   'close-r':()=>{closeModal();render()},
-  pin:d=>{
-    if(d.v==='⌫'){U.pinBuf=U.pinBuf.slice(0,-1);render();return}
-    if(U.pinBuf.length>=4)return;U.pinBuf+=d.v;render();
-    if(U.pinBuf.length<4)return;
-    const v=U.pinBuf;
-    setTimeout(()=>{U.pinBuf='';
-      if(!S.pin){if(!U.pinFirst){U.pinFirst=v}else if(U.pinFirst===v){S.pin=v;U.pinFirst=null;U.unlocked=true;save();toast('暗証番号を設定しました')}else{U.pinFirst=null;toast('一致しませんでした。最初からやり直してください')}}
-      else if(v===S.pin){U.unlocked=true}else toast('暗証番号が違います');
-      render()},150);
-  },
-  lock:()=>{U.unlocked=false;render()},
   close:()=>closeModal(),
 };
 
