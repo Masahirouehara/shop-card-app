@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ショップカード 試作版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#ece9e2;font-family:'Noto Sans JP',system-ui,sans-serif;color:#1f1f1f;-webkit-font-smoothing:antialiased}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:#faf9f6;padding-bottom:40px;--acc:#3f4bd1;--acc-bg:#eceefd}
+#app.user{--acc:#0d8263;--acc-bg:#e3f4ee}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.head{position:sticky;top:0;z-index:20;background:rgba(250,249,246,.95);backdrop-filter:blur(6px);padding:12px 16px 10px;border-bottom:1px solid #e6e2d9}
+.brand{font-size:12px;color:#7a766d;margin-bottom:8px;display:flex;justify-content:space-between}
+.modes{display:grid;grid-template-columns:1fr 1fr;background:#ebe8e0;border-radius:12px;padding:3px}
+.modes button{border:0;background:transparent;padding:9px 4px;border-radius:9px;font-weight:500;font-size:14px;color:#6b675f}
+.modes button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.wrap{padding:16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.bar h1{font-size:20px;margin:0;font-weight:700}
+.bar h2{font-size:17px;margin:0;font-weight:700;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back{border:0;background:none;color:var(--acc);font-weight:500;padding:6px 0;min-width:64px;text-align:left}
+.sp{min-width:64px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #d9d5cb;background:#fff;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.big{width:100%;padding:14px;font-size:15px;border-radius:12px}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.danger{color:#b3261e;border-color:#efc9c5}
+.btn.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.muted{color:#7a766d;font-size:13px;line-height:1.6}
+.sec{margin-top:22px}
+.sec h3{font-size:14px;margin:0 0 10px;color:#4a463f;font-weight:700}
+.panel{background:#fff;border:1px solid #e6e2d9;border-radius:14px;padding:14px}
+.cbox{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.07);background:#fff;flex:none}
+.cinner{position:absolute;left:0;top:0;width:340px;height:206px;transform-origin:0 0;overflow:hidden}
+.tpl{position:absolute;inset:0;font-family:'Noto Sans JP',sans-serif;--c:#333}
+.tpl>*{position:absolute}
+.tpl .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl .info{line-height:1.6;white-space:nowrap}
+.tpl img.lg{object-fit:cover}
+.t-simple{background:#fff}
+.t-simple .stripe{left:0;top:0;bottom:0;width:10px;background:var(--c)}
+.t-simple .cat{left:28px;top:22px;font-size:10px;color:var(--c);letter-spacing:.12em;font-weight:500}
+.t-simple .nm{left:28px;top:38px;font-size:24px;font-weight:700;max-width:230px}
+.t-simple .cp{left:28px;top:76px;font-size:11px;color:#555;width:230px;line-height:1.5}
+.t-simple .info{left:28px;bottom:16px;font-size:9.5px;color:#444}
+.t-simple .lg{right:20px;top:20px;width:56px;height:56px;border-radius:8px}
+.t-cafe{font-family:'Zen Maru Gothic','Noto Sans JP',sans-serif}
+.t-cafe .mk{left:22px;top:22px;width:64px;height:64px;border-radius:50%;background:var(--c);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.t-cafe .mk img{width:100%;height:100%;object-fit:cover}
+.t-cafe .nm{left:100px;top:30px;font-size:22px;font-weight:700;color:var(--c);max-width:220px}
+.t-cafe .cat{left:101px;top:63px;font-size:10px;color:#8a7967}
+.t-cafe .cp{left:22px;top:102px;font-size:11.5px;color:#5a4636;width:296px;line-height:1.5}
+.t-cafe .info{left:22px;bottom:14px;font-size:9.5px;color:#6b5a4a}
+.t-modern{background:var(--c);color:#fff}
+.t-modern .nm{left:24px;top:26px;font-size:26px;font-weight:700;letter-spacing:.02em;max-width:220px}
+.t-modern .cat{left:25px;top:64px;font-size:10px;opacity:.7;letter-spacing:.2em}
+.t-modern .ln{left:24px;top:86px;width:32px;height:3px;background:#fff;opacity:.6}
+.t-modern .cp{left:24px;top:98px;font-size:11px;opacity:.9;width:210px;line-height:1.5}
+.t-modern .info{right:24px;bottom:16px;font-size:9.5px;opacity:.85;text-align:right}
+.t-modern .lg{right:24px;top:24px;width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}
+.t-wa{background:#f7f3ea;font-family:'Shippori Mincho',serif}
+.t-wa .fr{left:8px;top:8px;right:8px;bottom:8px;border:1px solid var(--c);opacity:.45}
+.t-wa .seal{right:24px;top:24px;width:46px;height:46px;background:var(--c);color:#fff;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}
+.t-wa .seal img{width:100%;height:100%;object-fit:cover}
+.t-wa .cat{left:28px;top:28px;font-size:10px;color:var(--c);letter-spacing:.2em}
+.t-wa .nm{left:28px;top:44px;font-size:26px;font-weight:700;color:#2b2b2b;max-width:220px}
+.t-wa .cp{left:28px;top:88px;font-size:11.5px;color:#444;width:250px;line-height:1.5}
+.t-wa .info{left:28px;bottom:18px;font-size:9.5px;color:#555}
+.free{position:absolute;inset:0;background-size:cover;background-position:center}
+.fe{position:absolute;white-space:pre;line-height:1.35;user-select:none;-webkit-user-select:none}
+img.fe{height:auto;display:block;pointer-events:none}
+.free-edit{touch-action:none}
+.free-edit .fe{cursor:grab;pointer-events:auto;outline:1px dashed transparent;outline-offset:2px}
+.free-edit .fe.sel{outline-color:#3f4bd1}
+.list{display:flex;flex-direction:column;gap:18px}
+.item{cursor:pointer}
+.meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+.meta .nm{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .dt{color:#8a867d;font-size:12px}
+.star{color:#e0a100}
+.badge{background:#fff1d6;color:#8a5a00;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px;margin:0 -16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid #d9d5cb;background:#fff;border-radius:99px;padding:7px 14px;font-size:13px;white-space:nowrap;font-weight:500}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grp{font-size:13px;font-weight:700;color:#5a564e;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.grp:first-child{margin-top:4px}
+.grp span{font-weight:400;color:#8a867d}
+.empty{text-align:center;padding:40px 16px;color:#7a766d;font-size:14px;line-height:1.8}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:12px;color:#6b675f;margin-bottom:4px;font-weight:500}
+.field input,.field textarea,.field select{width:100%;border:1px solid #d9d5cb;border-radius:10px;padding:10px 12px;background:#fff;font-size:15px}
+.field textarea{resize:vertical;min-height:64px}
+.field input:focus,.field textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.tpls{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.tpls::-webkit-scrollbar{display:none}
+.tp{border:2px solid transparent;border-radius:12px;padding:4px;background:none;text-align:center;font-size:12px;color:#5a564e}
+.tp.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.tp .cbox{margin-bottom:4px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d9d5cb;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--acc)}
+input[type=color]{width:36px;height:32px;border:1px solid #d9d5cb;border-radius:8px;padding:2px;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.props{margin-top:12px;padding-top:12px;border-top:1px solid #eee9df}
+.props .row{margin-bottom:10px}
+.props label.l{font-size:12px;color:#6b675f;min-width:52px}
+input[type=range]{flex:1;accent-color:var(--acc)}
+.qrw{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;background:#fff;border:1px solid #e6e2d9;border-radius:14px}
+.qr{background:#fff;padding:8px;line-height:0}
+.qr img,.qr canvas{display:block}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7a766d}
+.offer{background:#fffaf0;border:1px solid #f1e0bd;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.offer b{display:block;font-size:15px;margin-bottom:4px}
+.offer p{margin:0;font-size:13px;line-height:1.6;color:#4a463f;white-space:pre-wrap}
+.offer .until{font-size:11px;color:#8a7a5a;margin-top:6px}
+.info-list{background:#fff;border:1px solid #e6e2d9;border-radius:14px;overflow:hidden}
+.info-list div{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid #f0ece4;font-size:14px}
+.info-list div:last-child{border-bottom:0}
+.info-list dt{color:#8a867d;min-width:68px;font-size:13px}
+.info-list dd{margin:0;flex:1;word-break:break-all}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scanbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 16px;border:2px dashed #c8d9d1;border-radius:16px;background:#f3faf7;text-align:center}
+.demo{display:flex;align-items:center;gap:12px;padding:10px;background:#fff;border:1px solid #e6e2d9;border-radius:12px;margin-bottom:8px}
+.demo .tx{flex:1;min-width:0}
+.demo .tx b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pin{display:flex;flex-direction:column;align-items:center;padding:20px 0}
+.dots{display:flex;gap:14px;margin:16px 0 22px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc)}
+.dots i.f{background:var(--acc)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+.pad button{height:56px;border-radius:14px;border:1px solid #e0dcd2;background:#fff;font-size:22px}
+.ov{position:fixed;inset:0;background:rgba(20,18,14,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#faf9f6;width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 16px 28px}
+.sheet h3{margin:0 0 12px;font-size:17px}
+.ov.center{align-items:center;padding:16px}
+.ov.center .sheet{border-radius:18px}
+.price{display:flex;justify-content:space-between;align-items:baseline;padding:14px;background:#fff;border:1px solid #e6e2d9;border-radius:12px;margin:12px 0}
+.price b{font-size:22px}
+.check{display:flex;align-items:center;gap:10px;padding:12px;background:#fff;border:1px solid #e6e2d9;border-radius:10px;margin-bottom:8px;font-size:14px}
+.check input{width:18px;height:18px;accent-color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#262420;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:90vw;text-align:center;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.foot{text-align:center;margin-top:30px}
+.linkbtn{border:0;background:none;color:#8a867d;font-size:12px;text-decoration:underline}
+.note{font-size:12px;color:#8a7a5a;background:#fdf6e6;border-radius:10px;padding:10px 12px;line-height:1.6;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+const W=340,H=206,KEY='shopcard-proto-v1',PRICE=300;
+const TPLS=[['simple','シンプル'],['cafe','カフェ'],['modern','モダン'],['wa','和風']];
+const COLORS=['#2f3a8f','#1f2a44','#8a5a3b','#9b2d30','#2e7d5b','#c47f17','#c2185b','#444444'];
+const FONTS=[['Noto Sans JP','ゴシック'],['Zen Maru Gothic','丸ゴシック'],['Shippori Mincho','明朝']];
+const DAY=86400000;
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fmtD=t=>{const d=new Date(t);return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};
+const fmtDT=t=>{const d=new Date(t);return `${fmtD(t)} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const fullW=()=>Math.min(document.documentElement.clientWidth,480)-32;
+
+function seed(){
+  const now=Date.now();
+  const cards=[
+    {id:'komorebi',mine:false,mode:'template',template:'cafe',color:'#8a5a3b',name:'珈琲 こもれび',catch:'自家焙煎の一杯を、木漏れ日の中で。',category:'カフェ',area:'吉祥寺',address:'東京都武蔵野市吉祥寺本町1-2-3',tel:'0422-00-0000',hours:'8:00–19:00（水曜定休）',web:'@komorebi_coffee',logo:null,design:null,
+     offers:[{id:'o1',title:'秋限定 栗のモンブラン',body:'和栗をたっぷり使ったモンブランが今年も登場。ドリンクとセットで100円引きです。',until:'',at:now-DAY}],createdAt:now-30*DAY,updatedAt:now-DAY},
+    {id:'lumo',mine:false,mode:'template',template:'modern',color:'#1f2a44',name:'HAIR LUMO',catch:'似合わせカットが得意な、小さなサロン。',category:'HAIR SALON',area:'渋谷',address:'東京都渋谷区神南1-0-0 2F',tel:'03-0000-0000',hours:'10:00–20:00（火曜定休）',web:'lumo-hair.example',logo:null,design:null,offers:[],createdAt:now-20*DAY,updatedAt:now-20*DAY},
+    {id:'suzunari',mine:false,mode:'template',template:'wa',color:'#9b2d30',name:'和食処 すずなり',catch:'旬の京野菜を使った、おばんざいとお酒。',category:'和食・おばんざい',area:'京都',address:'京都府京都市中京区木屋町通1-1',tel:'075-000-0000',hours:'17:00–23:00（日曜定休）',web:'',logo:null,design:null,offers:[],createdAt:now-40*DAY,updatedAt:now-40*DAY},
+    {id:'komugi',mine:false,mode:'free',template:'simple',color:'#b5651d',name:'ベーカリー こむぎ',catch:'毎朝7時、焼きたてが並びます。',category:'パン屋',area:'横浜',address:'神奈川県横浜市中区元町2-2-2',tel:'045-000-0000',hours:'7:00–18:00（月曜定休）',web:'',logo:null,offers:[],createdAt:now-10*DAY,updatedAt:now-10*DAY,
+     design:{bg:'#f6efe3',bgImg:null,els:[
+      {id:'a',type:'text',x:22,y:20,text:'BAKERY',size:11,color:'#b5651d',bold:true,font:'Noto Sans JP'},
+      {id:'b',type:'text',x:22,y:38,text:'こむぎ',size:40,color:'#5b3a1e',bold:true,font:'Zen Maru Gothic'},
+      {id:'c',type:'text',x:24,y:100,text:'毎朝7時、焼きたてが並びます。',size:12,color:'#5b3a1e',bold:false,font:'Zen Maru Gothic'},
+      {id:'d',type:'text',x:24,y:150,text:'横浜市中区元町2-2-2\n045-000-0000 ／ 7:00–18:00',size:10,color:'#7a5a3e',bold:false,font:'Noto Sans JP'},
+      {id:'e',type:'text',x:250,y:24,text:'●',size:64,color:'#e8c48f',bold:false,font:'Noto Sans JP'}]}},
+  ];
+  return {cards,wallet:[
+    {cardId:'komorebi',at:now-2*DAY,fav:true,secret:false,folders:[]},
+    {cardId:'suzunari',at:now-12*DAY,fav:false,secret:false,folders:['f1']},
+  ],folders:[{id:'f1',name:'旅行先'}],pin:null};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.cards)S=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('この端末の保存容量がいっぱいです');return false}}
+
+const U={mode:'shop',shop:{view:'list',id:null},user:{view:'wallet',id:null,folder:'all'},edit:null,sel:null,unlocked:false,pinBuf:'',pinFirst:null,pending:null};
+let lastW=fullW(),drag=null;
+
+const card=id=>S.cards.find(c=>c.id===id);
+const went=id=>S.wallet.find(w=>w.cardId===id);
+const initial=c=>(c.name||'?').trim().charAt(0)||'?';
+function infoLines(c){return [c.address,c.tel&&('TEL '+c.tel),c.hours,c.web].filter(Boolean).slice(0,3).map(esc).join('<br>')}
+
+function tplInner(c){
+  const t=c.template||'simple',lg=c.logo,n=esc(c.name||'店名'),cp=esc(c.catch),cat=esc(c.category),inf=infoLines(c);
+  const st=`style="--c:${esc(c.color||'#333')}"`;
+  if(t==='cafe')return `<div class="tpl t-cafe" ${st}><div style="position:absolute;inset:0;background:var(--c);opacity:.10"></div><div class="mk">${lg?`<img src="${lg}">`:esc(initial(c))}</div><div class="nm">${n}</div><div class="cat">${cat}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
+  if(t==='modern')return `<div class="tpl t-modern" ${st}><div class="nm">${n}</div><div class="cat">${cat}</div><div class="ln"></div><div class="cp">${cp}</div>${lg?`<img class="lg" src="${lg}">`:''}<div class="info">${inf}</div></div>`;
+  if(t==='wa')return `<div class="tpl t-wa" ${st}><div class="fr"></div><div class="seal">${lg?`<img src="${lg}">`:esc(initial(c))}</div><div class="cat">${cat}</div><div class="nm">${n}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
+  return `<div class="tpl t-simple" ${st}><div class="stripe"></div>${lg?`<img class="lg" src="${lg}">`:''}<div class="cat">${cat}</div><div class="nm">${n}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
+}
+function freeInner(c,editing){
+  const d=c.design||{bg:'#fff',els:[]};
+  const bg=`background-color:${esc(d.bg||'#fff')};${d.bgImg?`background-image:url(${d.bgImg});`:''}`;
+  return `<div class="free" style="${bg}">${d.els.map(el=>{
+    const sel=editing&&U.sel===el.id?' sel':'',ide=editing?` data-eid="${el.id}"`:'';
+    if(el.type==='img')return `<img class="fe${sel}"${ide} src="${el.src}" style="left:${el.x}px;top:${el.y}px;width:${el.w}px">`;
+    return `<div class="fe${sel}"${ide} style="left:${el.x}px;top:${el.y}px;font-size:${el.size}px;color:${esc(el.color)};font-weight:${el.bold?700:400};font-family:'${esc(el.font)}',sans-serif">${esc(el.text)}</div>`;
+  }).join('')}</div>`;
+}
+const cardInner=c=>c.mode==='free'?freeInner(c,false):tplInner(c);
+function cardBox(c,w,inner){return `<div class="cbox" style="width:${w}px;height:${Math.round(w*H/W)}px"><div class="cinner" style="transform:scale(${w/W})">${inner||cardInner(c)}</div></div>`}
+
+function render(){
+  const app=$('app');app.className=U.mode;
+  app.innerHTML=`<div class="head"><div class="brand"><span>ショップカード（試作版）</span><span>${U.mode==='shop'?'お店の方向け':'お客さま向け'}</span></div>
+  <div class="modes"><button data-a="mode" data-v="shop" class="${U.mode==='shop'?'on':''}">お店用アプリ</button><button data-a="mode" data-v="user" class="${U.mode==='user'?'on':''}">個人用アプリ</button></div></div>
+  <div class="wrap">${U.mode==='shop'?shopScreen():userScreen()}</div>`;
+  mountQR();
+  const oc=document.querySelector('.chip.on');if(oc)oc.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function mountQR(root){
+  (root||document).querySelectorAll('[data-qr]').forEach(el=>{
+    if(el.dataset.done)return;el.dataset.done=1;const s=+el.dataset.size||160;
+    if(window.QRCode){new QRCode(el,{text:el.dataset.qr,width:s,height:s,correctLevel:QRCode.CorrectLevel.M})}
+    else{el.innerHTML=`<div style="width:${s}px;height:${s}px;display:flex;align-items:center;justify-content:center;border:1px solid #ddd;font-size:12px;line-height:1.4">QRコード<br>（読み込み中）</div>`}
+  });
+}
+
+/* ---------- お店用 ---------- */
+function shopScreen(){
+  const v=U.shop.view;
+  if(v==='edit')return editor();
+  if(v==='detail'&&card(U.shop.id))return shopDetail(card(U.shop.id));
+  const mine=S.cards.filter(c=>c.mine).sort((a,b)=>b.updatedAt-a.updatedAt);
+  return `<div class="bar"><h1>お店のカード</h1></div>
+  <button class="btn pri big" data-a="new-card">＋ 新しいカードを作る</button>
+  <div class="sec">${mine.length?`<div class="list">${mine.map(c=>`<div class="item" data-a="open-shop" data-id="${c.id}">${cardBox(c,fullW())}<div class="meta"><span class="nm">${esc(c.name)}</span>${c.offers.length?`<span class="badge">おすすめ配信 ${c.offers.length}件</span>`:''}<span class="dt">${fmtD(c.updatedAt)} 更新</span></div></div>`).join('')}</div>`
+  :`<div class="empty">まだカードがありません。<br>テンプレートを選んで、数分でお店のカードが作れます。</div>`}</div>
+  <div class="foot"><button class="linkbtn" data-a="reset">デモデータをリセット</button></div>`;
+}
+function newDraft(){return {id:uid(),isNew:true,mine:true,mode:'template',template:'simple',color:COLORS[0],name:'',catch:'',category:'',area:'',address:'',tel:'',hours:'',web:'',logo:null,design:null,offers:[],createdAt:Date.now(),updatedAt:Date.now()}}
+function initFree(e){
+  const c=e.color||'#333';
+  e.design={bg:'#ffffff',bgImg:null,els:[
+    {id:uid(),type:'text',x:24,y:22,text:e.category||'カテゴリ',size:11,color:c,bold:true,font:'Noto Sans JP'},
+    {id:uid(),type:'text',x:24,y:40,text:e.name||'店名',size:26,color:'#222222',bold:true,font:'Noto Sans JP'},
+    {id:uid(),type:'text',x:24,y:84,text:e.catch||'キャッチコピー',size:12,color:'#555555',bold:false,font:'Noto Sans JP'},
+    {id:uid(),type:'text',x:24,y:146,text:[e.address,e.tel&&('TEL '+e.tel),e.hours].filter(Boolean).join('\n')||'住所・電話番号など',size:10,color:'#444444',bold:false,font:'Noto Sans JP'}]};
+}
+function editor(){
+  const e=U.edit,w=fullW();
+  const fields=[['name','店名（必須）','例：珈琲 こもれび'],['catch','キャッチコピー','例：自家焙煎の一杯を'],['category','業種','例：カフェ'],['area','エリア（場所別フォルダで使います）','例：吉祥寺'],['address','住所',''],['tel','電話番号',''],['hours','営業時間・定休日',''],['web','Web・SNS','']];
+  return `<div class="bar"><button class="back" data-a="cancel-edit">← 戻る</button><h2>${e.isNew?'カードを作成':'カードを編集'}</h2><span class="sp"></span></div>
+  <div id="pv">${e.mode==='free'?`<div class="cbox" style="width:${w}px;height:${Math.round(w*H/W)}px"><div class="cinner free-edit" id="fc" style="transform:scale(${w/W})">${freeInner(e,true)}</div></div>`:cardBox(e,w)}</div>
+  <div class="seg"><button class="btn ${e.mode==='template'?'on':''}" data-a="emode" data-v="template">テンプレートで作る</button><button class="btn ${e.mode==='free'?'on':''}" data-a="emode" data-v="free">自由にデザイン</button></div>
+  ${e.mode==='template'?tplPanel():freePanel()}
+  <div class="sec"><h3>お店の情報</h3><div class="panel">
+  ${fields.map(([k,l,p])=>`<label class="field"><span>${l}</span><input data-f="${k}" value="${esc(e[k])}" placeholder="${p}"></label>`).join('')}
+  ${e.mode==='free'?'<p class="muted" style="margin:0">自由デザインのときも、この情報はお客さまのカード詳細画面と「場所別」フォルダに使われます。</p>':''}
+  </div></div>
+  <div class="sec"><button class="btn pri big" data-a="save-card">保存してQRコードを発行</button></div>`;
+}
+function tplPanel(){
+  const e=U.edit;
+  return `<div class="panel"><h3 style="margin:0 0 8px;font-size:14px">テンプレート</h3>
+  <div class="tpls">${TPLS.map(([k,l])=>`<button class="tp ${e.template===k?'on':''}" data-a="tpl" data-v="${k}">${cardBox(Object.assign({},e,{template:k,mode:'template'}),132)}${l}</button>`).join('')}</div>
+  <h3 style="margin:12px 0 8px;font-size:14px">テーマカラー</h3>
+  <div class="swatches">${COLORS.map(c=>`<button class="sw ${e.color===c?'on':''}" style="background:${c}" data-a="color" data-v="${c}" aria-label="${c}"></button>`).join('')}<input type="color" data-f="color" value="${esc(e.color)}" aria-label="色を選ぶ"></div>
+  <h3 style="margin:14px 0 8px;font-size:14px">ロゴ・写真</h3>
+  <div class="row"><label class="btn sm">画像を選ぶ<input type="file" accept="image/*" data-up="logo" hidden></label>${e.logo?'<button class="btn sm" data-a="logo-clear">外す</button>':'<span class="muted">なしでも作れます</span>'}</div></div>`;
+}
+function freePanel(){
+  const e=U.edit,d=e.design,el=d.els.find(x=>x.id===U.sel);
+  let props='<p class="muted" style="margin:10px 0 0">文字や画像をタップすると選択、ドラッグで移動できます。</p>';
+  if(el&&el.type==='text')props=`<div class="props">
+    <label class="field"><span>文字</span><textarea data-ep="text" rows="2">${esc(el.text)}</textarea></label>
+    <div class="row"><label class="l">大きさ</label><input type="range" min="8" max="64" value="${el.size}" data-ep="size"></div>
+    <div class="row"><label class="l">書体</label><select data-ep="font" style="flex:1;border:1px solid #d9d5cb;border-radius:8px;padding:6px">${FONTS.map(([f,l])=>`<option value="${f}" ${el.font===f?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="row"><label class="l">色</label><input type="color" data-ep="color" value="${esc(el.color)}"><button class="btn sm ${el.bold?'on':''}" data-a="bold">太字</button><span style="flex:1"></span><button class="btn sm danger" data-a="del-el">削除</button></div></div>`;
+  if(el&&el.type==='img')props=`<div class="props">
+    <div class="row"><label class="l">大きさ</label><input type="range" min="20" max="340" value="${el.w}" data-ep="w"></div>
+    <div class="row"><span style="flex:1"></span><button class="btn sm danger" data-a="del-el">削除</button></div></div>`;
+  return `<div class="panel" id="fp"><div class="row"><button class="btn sm" data-a="add-text">＋ 文字</button><label class="btn sm">＋ 画像<input type="file" accept="image/*" data-up="el-img" hidden></label>
+  <label class="btn sm" style="gap:6px">背景色<input type="color" data-ff="bg" value="${esc(d.bg)}" style="width:26px;height:22px;padding:0;border:0"></label>
+  <label class="btn sm">背景画像<input type="file" accept="image/*" data-up="bgimg" hidden></label>${d.bgImg?'<button class="btn sm" data-a="bg-clear">背景画像を外す</button>':''}</div>${props}</div>`;
+}
+function refreshPreview(){const p=$('pv');if(p&&U.edit.mode==='template')p.innerHTML=cardBox(U.edit,fullW())}
+function refreshCanvas(){const fc=$('fc');if(fc)fc.innerHTML=freeInner(U.edit,true)}
+function refreshPanel(){const p=$('fp');if(p)p.outerHTML=freePanel()}
+function selEl(){return U.edit&&U.edit.design&&U.edit.design.els.find(x=>x.id===U.sel)}
+
+function shopDetail(c){
+  return `<div class="bar"><button class="back" data-a="back-shop">← 一覧</button><h2>${esc(c.name)}</h2><span class="sp"></span></div>
+  ${cardBox(c,fullW())}
+  <div class="sec"><div class="qrw"><div class="qr" data-qr="shopcard:${c.id}" data-size="170"></div><div class="mono">カードID：${c.id}</div><p class="muted" style="margin:0;text-align:center">このQRコードを店頭に置くと、お客さまが個人用アプリで読み取ってカードを保存できます。</p></div></div>
+  <div class="sec acts"><button class="btn" data-a="show-qr" data-id="${c.id}">店頭掲示用に表示</button><button class="btn" data-a="edit-card" data-id="${c.id}">カードを編集</button></div>
+  <div class="sec"><h3>おすすめ情報の配信（有料オプション）</h3>
+  <div class="panel"><p class="muted" style="margin:0 0 12px">このカードを保存しているお客さまのアプリに、新メニューやキャンペーンなどのおすすめ情報を届けます。1回の配信ごとに ¥${PRICE}（仮）です。</p>
+  <button class="btn pri big" data-a="offer-new" data-id="${c.id}">おすすめ情報を配信する</button></div>
+  ${c.offers.length?`<div style="margin-top:12px">${c.offers.slice().sort((a,b)=>b.at-a.at).map(o=>offerHtml(o,true)).join('')}</div>`:''}</div>
+  <div class="sec"><button class="btn big danger" data-a="del-card" data-id="${c.id}">このカードを削除</button></div>`;
+}
+function offerHtml(o,shop){
+  const exp=o.until&&new Date(o.until+'T23:59:59')<new Date();
+  return `<div class="offer"><b>${esc(o.title)}</b>${o.body?`<p>${esc(o.body)}</p>`:''}<div class="until">${shop?`${fmtD(o.at)} 配信 ・ `:''}${o.until?`${exp?'掲載終了':'掲載期限'}：${esc(o.until.replace(/-/g,'/'))}`:'期限なし'}</div></div>`;
+}
+
+/* ---------- 個人用 ---------- */
+function userScreen(){
+  const v=U.user.view;
+  if(v==='scan')return scanScreen();
+  if(v==='detail'&&card(U.user.id)&&went(U.user.id))return userDetail(card(U.user.id),went(U.user.id));
+  const f=U.user.folder;
+  const chips=[['all','すべて'],['fav','★ お気に入り'],['date','取得日別'],['place','場所別'],...S.folders.map(x=>['f:'+x.id,x.name]),['secret','🔒 シークレット']];
+  return `<div class="bar"><h1>マイカード</h1><button class="btn pri" data-a="scan">QRを読み取る</button></div>
+  <div class="chips">${chips.map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-a="folder" data-v="${k}">${esc(l)}</button>`).join('')}<button class="chip" data-a="folder-new">＋ フォルダ</button></div>
+  ${walletBody(f)}`;
+}
+function entries(){return S.wallet.filter(w=>card(w.cardId)).sort((a,b)=>b.at-a.at)}
+function witem(w){
+  const c=card(w.cardId),newOffer=c.offers.some(o=>!(o.until&&new Date(o.until+'T23:59:59')<new Date()));
+  return `<div class="item" data-a="open-w" data-id="${c.id}">${cardBox(c,fullW())}<div class="meta"><span class="nm">${w.fav?'<span class="star">★</span> ':''}${esc(c.name)}</span>${newOffer?'<span class="badge">おすすめあり</span>':''}<span class="dt">${fmtD(w.at)}</span></div></div>`;
+}
+function groups(list,keyFn){const m=new Map();list.forEach(w=>{const k=keyFn(w);if(!m.has(k))m.set(k,[]);m.get(k).push(w)});return m}
+function walletBody(f){
+  if(f==='secret')return secretBody();
+  const pub=entries().filter(w=>!w.secret);
+  let list=pub,head='';
+  if(f==='fav')list=pub.filter(w=>w.fav);
+  if(f.startsWith('f:')){const id=f.slice(2),fo=S.folders.find(x=>x.id===id);list=pub.filter(w=>w.folders.includes(id));
+    head=fo?`<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="linkbtn" data-a="folder-del" data-id="${id}">このフォルダを削除</button></div>`:''}
+  if(f==='date'||f==='place'){
+    if(!pub.length)return emptyW();
+    const m=groups(pub,f==='date'?w=>fmtD(w.at):w=>card(w.cardId).area||'エリア未設定');
+    let keys=[...m.keys()];if(f==='place')keys.sort((a,b)=>a.localeCompare(b,'ja'));
+    return keys.map(k=>`<div class="grp">${f==='place'?'📍 ':''}${esc(k)} <span>${m.get(k).length}枚</span></div><div class="list">${m.get(k).map(witem).join('')}</div>`).join('');
+  }
+  if(!list.length)return head+emptyW(f);
+  return head+`<div class="list">${list.map(witem).join('')}</div>`;
+}
+function emptyW(f){
+  const msg=f==='fav'?'お気に入りはまだありません。<br>カードを開いて「お気に入り」を押すとここに入ります。':f&&f.startsWith('f:')?'このフォルダは空です。<br>カードを開いて「フォルダ」から追加できます。':'まだカードがありません。<br>お店のQRコードを読み取ってみましょう。';
+  return `<div class="empty">${msg}</div>`;
+}
+function secretBody(){
+  if(!S.pin||!U.unlocked){
+    const setting=!S.pin,confirm=setting&&U.pinFirst;
+    const t=setting?(confirm?'確認のため、もう一度入力してください':'シークレットフォルダ用の<br>4桁の暗証番号を決めてください'):'暗証番号を入力してください';
+    return `<div class="pin"><div style="font-size:34px">🔒</div><p class="muted" style="text-align:center;margin:8px 0 0">${t}</p>
+    <div class="dots">${[0,1,2,3].map(i=>`<i class="${i<U.pinBuf.length?'f':''}"></i>`).join('')}</div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pin" data-v="${k}">${k}</button>`).join('')}</div></div>`;
+  }
+  const list=entries().filter(w=>w.secret);
+  return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="muted">ここのカードは、ほかのフォルダには表示されません。</span><button class="btn sm" data-a="lock">ロック</button></div>
+  ${list.length?`<div class="list">${list.map(witem).join('')}</div>`:'<div class="empty">シークレットのカードはありません。<br>カードを開いて「シークレットへ」を押すと移動できます。</div>'}`;
+}
+function userDetail(c,w){
+  const rows=[['業種',c.category],['エリア',c.area],['住所',c.address],['電話',c.tel],['営業時間',c.hours],['Web・SNS',c.web]].filter(r=>r[1]);
+  const fnames=S.folders.filter(f=>w.folders.includes(f.id)).map(f=>f.name);
+  return `<div class="bar"><button class="back" data-a="back-user">← 戻る</button><h2>${esc(c.name)}</h2><span class="sp"></span></div>
+  ${cardBox(c,fullW())}
+  <div class="sec acts"><button class="btn ${w.fav?'on':''}" data-a="fav" data-id="${c.id}">${w.fav?'★ お気に入り済み':'☆ お気に入り'}</button><button class="btn" data-a="folders" data-id="${c.id}">フォルダ${fnames.length?`（${fnames.length}）`:''}</button>
+  <button class="btn" data-a="secret" data-id="${c.id}">${w.secret?'シークレットから戻す':'🔒 シークレットへ'}</button><button class="btn danger" data-a="remove-w" data-id="${c.id}">カードを削除</button></div>
+  ${c.offers.length?`<div class="sec"><h3>お店からのおすすめ</h3>${c.offers.slice().sort((a,b)=>b.at-a.at).map(o=>offerHtml(o,false)).join('')}</div>`:''}
+  ${rows.length?`<div class="sec"><h3>お店の情報</h3><dl class="info-list" style="margin:0">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`:''}
+  <div class="sec"><h3>このカードについて</h3><dl class="info-list" style="margin:0"><div><dt>取得日時</dt><dd>${fmtDT(w.at)}</dd></div><div><dt>場所</dt><dd>${esc(c.area||'未設定')}</dd></div>${fnames.length?`<div><dt>フォルダ</dt><dd>${fnames.map(esc).join('、')}</dd></div>`:''}</dl>
+  <p class="muted">お店がカードを更新すると、ここにも自動で反映されます。</p></div>`;
+}
+function scanScreen(){
+  const all=S.cards.slice().sort((a,b)=>(b.mine-a.mine)||(b.updatedAt-a.updatedAt));
+  return `<div class="bar"><button class="back" data-a="back-user">← 戻る</button><h2>QRコードを読み取る</h2><span class="sp"></span></div>
+  <div class="scanbox"><div style="font-size:36px">📷</div><b>お店のQRコードを撮影</b>
+  <label class="btn pri">カメラで撮影して読み取る<input type="file" accept="image/*" capture="environment" data-up="scan" hidden></label>
+  <span class="muted">QRコードが写った写真を選んでも読み取れます</span><div id="scan-st" class="muted"></div></div>
+  <div class="sec"><h3>デモ：店頭のQRコード</h3><p class="muted" style="margin:-4px 0 10px">店頭でQRを読み取った場面を試せます。「お店用アプリ」で作ったカードもここに並びます。</p>
+  ${all.map(c=>`<div class="demo"><div class="qr" data-qr="shopcard:${c.id}" data-size="56"></div><div class="tx"><b>${esc(c.name||'（店名なし）')}</b><span class="muted">${esc(c.area||'エリア未設定')}${c.mine?' ・ あなたのお店':''}</span></div>${went(c.id)?'<span class="muted">取得済み</span>':`<button class="btn sm" data-a="demo-scan" data-id="${c.id}">読み取る</button>`}</div>`).join('')}</div>`;
+}
+function addToWallet(id){
+  const c=card(id);
+  if(!c){toast('このカードは見つかりませんでした');return}
+  if(went(id)){toast('このカードはすでに保存されています');U.user={view:'detail',id,folder:U.user.folder};render();return}
+  S.wallet.push({cardId:id,at:Date.now(),fav:false,secret:false,folders:[]});save();
+  U.user={view:'detail',id,folder:U.user.folder};render();window.scrollTo(0,0);
+  modal(`<h3>カードを保存しました</h3>${cardBox(c,Math.min(fullW(),448))}<p class="muted">「取得日別」「場所別（${esc(c.area||'エリア未設定')}）」に自動で整理されます。</p><div class="acts"><button class="btn" data-a="fav" data-id="${id}" data-close="1">☆ お気に入りに追加</button><button class="btn pri" data-a="close">OK</button></div>`,true);
+}
+async function decodeScan(file){
+  const st=$('scan-st');if(st)st.textContent='読み取り中…';
+  try{
+    if(!window.jsQR)throw new Error('lib');
+    const url=URL.createObjectURL(file),img=new Image();
+    await new Promise((ok,ng)=>{img.onload=ok;img.onerror=ng;img.src=url});
+    const sc=Math.min(1,1200/Math.max(img.width,img.height)),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'attemptBoth'});
+    if(!r){if(st)st.textContent='QRコードが見つかりませんでした。もう少し近づけて撮影してください。';return}
+    const m=r.data.match(/^shopcard:([a-z0-9]+)$/i);
+    if(!m){if(st)st.textContent='ショップカードのQRコードではないようです。';return}
+    if(!card(m[1])){if(st)st.textContent='カードが見つかりませんでした（試作版では、この端末で作ったカードとデモのカードだけ読み取れます）。';return}
+    addToWallet(m[1]);
+  }catch(e){if(st)st.textContent='画像を読み取れませんでした。'}
+}
+
+/* ---------- 共通 ---------- */
+function modal(html,center){$('modal').innerHTML=`<div class="ov${center?' center':''}" data-ov="1"><div class="sheet">${html}</div></div>`;mountQR($('modal'))}
+function closeModal(){$('modal').innerHTML=''}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+function readImg(file,max,type){return new Promise((ok,ng)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);ok({src:cv.toDataURL(type,.85),w:cv.width,h:cv.height})};img.onerror=ng;img.src=url})}
+async function upload(kind,file){
+  if(!file)return;
+  if(kind==='scan')return decodeScan(file);
+  try{
+    if(kind==='logo'){U.edit.logo=(await readImg(file,240,'image/png')).src;render();return}
+    if(kind==='bgimg'){U.edit.design.bgImg=(await readImg(file,700,'image/jpeg')).src;refreshCanvas();refreshPanel();return}
+    if(kind==='el-img'){const r=await readImg(file,400,'image/png'),id=uid();U.edit.design.els.push({id,type:'img',x:200,y:30,w:110,src:r.src});U.sel=id;refreshCanvas();refreshPanel();return}
+  }catch(e){toast('画像を読み込めませんでした')}
+}
+function folderModal(id){
+  const w=went(id);
+  modal(`<h3>フォルダに追加</h3>${S.folders.map(f=>`<label class="check"><input type="checkbox" data-a="ftoggle" data-id="${id}" data-fid="${f.id}" ${w.folders.includes(f.id)?'checked':''}>${esc(f.name)}</label>`).join('')||'<p class="muted">まだフォルダがありません。</p>'}
+  <div class="row" style="margin-top:12px"><input id="nf" placeholder="新しいフォルダ名" style="flex:1;border:1px solid #d9d5cb;border-radius:10px;padding:10px 12px"><button class="btn" data-a="fcreate" data-id="${id}">作成</button></div>
+  <div style="margin-top:16px"><button class="btn pri big" data-a="close-r">完了</button></div>`);
+}
+
+const act={
+  mode:d=>{U.mode=d.v;closeModal();render();window.scrollTo(0,0)},
+  reset:()=>modal(`<h3>デモデータをリセットしますか？</h3><p class="muted">作成したカードや保存したカードは消えて、最初の状態に戻ります。</p><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn pri" data-a="reset-ok">リセット</button></div>`,true),
+  'reset-ok':()=>{S=seed();save();U.unlocked=false;U.shop={view:'list'};U.user={view:'wallet',folder:'all'};closeModal();render()},
+  'new-card':()=>{U.edit=newDraft();U.sel=null;U.shop.view='edit';render();window.scrollTo(0,0)},
+  'open-shop':d=>{U.shop={view:'detail',id:d.id};render();window.scrollTo(0,0)},
+  'back-shop':()=>{U.shop={view:'list'};render()},
+  'edit-card':d=>{U.edit=clone(card(d.id));U.sel=null;U.shop.view='edit';render();window.scrollTo(0,0)},
+  'cancel-edit':()=>{const e=U.edit;U.shop=e.isNew?{view:'list'}:{view:'detail',id:e.id};U.edit=null;render()},
+  tpl:d=>{U.edit.template=d.v;render()},
+  color:d=>{U.edit.color=d.v;render()},
+  'logo-clear':()=>{U.edit.logo=null;render()},
+  emode:d=>{const e=U.edit;if(d.v==='free'&&!e.design)initFree(e);e.mode=d.v;U.sel=null;render()},
+  'add-text':()=>{const id=uid();U.edit.design.els.push({id,type:'text',x:30,y:90,text:'テキスト',size:16,color:'#222222',bold:false,font:'Noto Sans JP'});U.sel=id;refreshCanvas();refreshPanel()},
+  bold:()=>{const el=selEl();if(el){el.bold=!el.bold;refreshCanvas();refreshPanel()}},
+  'del-el':()=>{const d=U.edit.design;d.els=d.els.filter(x=>x.id!==U.sel);U.sel=null;refreshCanvas();refreshPanel()},
+  'bg-clear':()=>{U.edit.design.bgImg=null;refreshCanvas();refreshPanel()},
+  'save-card':()=>{
+    const e=U.edit;if(!e.name.trim()){toast('店名を入力してください');const i=document.querySelector('[data-f=name]');if(i)i.focus();return}
+    const c=clone(e);delete c.isNew;c.updatedAt=Date.now();
+    const i=S.cards.findIndex(x=>x.id===c.id);if(i>=0)S.cards[i]=c;else S.cards.push(c);
+    if(!save())return;
+    U.edit=null;U.shop={view:'detail',id:c.id};render();window.scrollTo(0,0);toast(e.isNew?'カードを作成しました':'カードを更新しました');
+  },
+  'show-qr':d=>{const c=card(d.id);modal(`<div style="text-align:center"><div style="font-size:13px;color:#7a766d">カードを受け取ってください</div><h3 style="font-size:22px;margin:6px 0 16px">${esc(c.name)}</h3><div class="qr" data-qr="shopcard:${c.id}" data-size="240" style="display:inline-block"></div><p class="muted">個人用アプリの「QRを読み取る」で読み取ると、<br>お店のカードが保存されます。</p><button class="btn big" data-a="close">閉じる</button></div>`,true)},
+  'del-card':d=>modal(`<h3>このカードを削除しますか？</h3><p class="muted">お客さまのアプリに保存されているこのカードも表示されなくなります。</p><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn danger" data-a="del-ok" data-id="${d.id}">削除する</button></div>`,true),
+  'del-ok':d=>{S.cards=S.cards.filter(c=>c.id!==d.id);S.wallet=S.wallet.filter(w=>w.cardId!==d.id);save();closeModal();U.shop={view:'list'};render()},
+  'offer-new':d=>{U.pending={cardId:d.id};modal(`<h3>おすすめ情報を配信</h3>
+    <label class="field"><span>タイトル（必須）</span><input id="o-t" maxlength="40" placeholder="例：秋限定 栗のモンブラン"></label>
+    <label class="field"><span>内容</span><textarea id="o-b" rows="4" placeholder="例：ドリンクとセットで100円引き"></textarea></label>
+    <label class="field"><span>掲載期限（任意）</span><input id="o-u" type="date"></label>
+    <div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn pri" data-a="offer-next">次へ</button></div>`)},
+  'offer-next':()=>{
+    const t=$('o-t').value.trim();if(!t){toast('タイトルを入力してください');$('o-t').focus();return}
+    Object.assign(U.pending,{title:t,body:$('o-b').value.trim(),until:$('o-u').value});
+    const n=S.wallet.filter(w=>w.cardId===U.pending.cardId).length;
+    modal(`<h3>配信内容の確認</h3>${offerHtml({...U.pending,at:Date.now()},false)}
+    <div class="price"><span>配信料金（1回）</span><b>¥${PRICE}</b></div>
+    <p class="muted">このカードを保存しているお客さまのアプリに届きます。</p>
+    <div class="note">試作版のため、実際の請求は発生しません。製品版ではここでカード決済などを行います。</div>
+    <div class="acts" style="margin-top:14px"><button class="btn" data-a="close">やめる</button><button class="btn pri" data-a="offer-pay">支払って配信する</button></div>`);
+  },
+  'offer-pay':()=>{const p=U.pending,c=card(p.cardId);c.offers.push({id:uid(),title:p.title,body:p.body,until:p.until,at:Date.now()});c.updatedAt=Date.now();save();U.pending=null;closeModal();render();toast('おすすめ情報を配信しました')},
+  scan:()=>{U.user.view='scan';render();window.scrollTo(0,0)},
+  'back-user':()=>{U.user.view='wallet';render()},
+  'demo-scan':d=>addToWallet(d.id),
+  folder:d=>{U.user.folder=d.v;U.pinBuf='';U.pinFirst=null;render()},
+  'folder-new':()=>modal(`<h3>新しいフォルダ</h3><label class="field"><span>フォルダ名</span><input id="nf2" maxlength="20" placeholder="例：仕事用、行きたいお店"></label><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn pri" data-a="folder-create">作成</button></div>`),
+  'folder-create':()=>{const n=$('nf2').value.trim();if(!n){toast('フォルダ名を入力してください');return}const id=uid();S.folders.push({id,name:n});save();closeModal();U.user.folder='f:'+id;render()},
+  'folder-del':d=>{S.folders=S.folders.filter(f=>f.id!==d.id);S.wallet.forEach(w=>w.folders=w.folders.filter(x=>x!==d.id));save();U.user.folder='all';render();toast('フォルダを削除しました（カードは残ります）')},
+  'open-w':d=>{U.user={view:'detail',id:d.id,folder:U.user.folder};render();window.scrollTo(0,0)},
+  fav:d=>{const w=went(d.id);w.fav=!w.fav;save();if(d.close)closeModal();render();toast(w.fav?'お気に入りに追加しました':'お気に入りから外しました')},
+  secret:d=>{const w=went(d.id);w.secret=!w.secret;save();if(w.secret){U.user={view:'wallet',folder:'secret'};}render();toast(w.secret?'シークレットに移しました':'シークレットから戻しました')},
+  'remove-w':d=>modal(`<h3>カードを削除しますか？</h3><p class="muted">もう一度お店のQRコードを読み取れば、また保存できます。</p><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn danger" data-a="remove-ok" data-id="${d.id}">削除する</button></div>`,true),
+  'remove-ok':d=>{S.wallet=S.wallet.filter(w=>w.cardId!==d.id);save();closeModal();U.user.view='wallet';render()},
+  folders:d=>folderModal(d.id),
+  ftoggle:d=>{const w=went(d.id);w.folders=w.folders.includes(d.fid)?w.folders.filter(x=>x!==d.fid):[...w.folders,d.fid];save()},
+  fcreate:d=>{const n=$('nf').value.trim();if(!n)return;const id=uid();S.folders.push({id,name:n});went(d.id).folders.push(id);save();folderModal(d.id)},
+  'close-r':()=>{closeModal();render()},
+  pin:d=>{
+    if(d.v==='⌫'){U.pinBuf=U.pinBuf.slice(0,-1);render();return}
+    if(U.pinBuf.length>=4)return;U.pinBuf+=d.v;render();
+    if(U.pinBuf.length<4)return;
+    const v=U.pinBuf;
+    setTimeout(()=>{U.pinBuf='';
+      if(!S.pin){if(!U.pinFirst){U.pinFirst=v}else if(U.pinFirst===v){S.pin=v;U.pinFirst=null;U.unlocked=true;save();toast('暗証番号を設定しました')}else{U.pinFirst=null;toast('一致しませんでした。最初からやり直してください')}}
+      else if(v===S.pin){U.unlocked=true}else toast('暗証番号が違います');
+      render()},150);
+  },
+  lock:()=>{U.unlocked=false;render()},
+  close:()=>closeModal(),
+};
+
+document.addEventListener('click',e=>{
+  const ov=e.target.closest('[data-ov]');
+  if(ov&&e.target===ov){closeModal();return}
+  const t=e.target.closest('[data-a]');if(!t)return;
+  if(t.tagName==='INPUT'&&t.type==='checkbox'){act[t.dataset.a]&&act[t.dataset.a](t.dataset);return}
+  const f=act[t.dataset.a];if(f){e.preventDefault();f(t.dataset)}
+});
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.f&&U.edit){U.edit[d.f]=t.value;refreshPreview()}
+  else if(d.ep){const el=selEl();if(!el)return;el[d.ep]=(d.ep==='size'||d.ep==='w')?+t.value:t.value;refreshCanvas()}
+  else if(d.ff&&U.edit){U.edit.design[d.ff]=t.value;refreshCanvas()}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.up){upload(t.dataset.up,t.files&&t.files[0]);t.value=''}
+  else if(t.dataset.ep==='font'){}});
+document.addEventListener('pointerdown',e=>{
+  const fc=e.target.closest('#fc');if(!fc||!U.edit)return;
+  const node=e.target.closest('[data-eid]');
+  if(!node){if(U.sel){U.sel=null;refreshCanvas();refreshPanel()}return}
+  e.preventDefault();
+  const el=U.edit.design.els.find(x=>x.id===node.dataset.eid);if(!el)return;
+  const changed=U.sel!==el.id;U.sel=el.id;
+  fc.querySelectorAll('.fe').forEach(n=>n.classList.toggle('sel',n===node));
+  drag={el,node,sx:e.clientX,sy:e.clientY,x:el.x,y:el.y,s:fullW()/W};
+  if(changed)refreshPanel();
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const el=drag.el;el.x=Math.round(Math.max(-60,Math.min(W-10,drag.x+(e.clientX-drag.sx)/drag.s)));el.y=Math.round(Math.max(-40,Math.min(H-10,drag.y+(e.clientY-drag.sy)/drag.s)));
+  drag.node.style.left=el.x+'px';drag.node.style.top=el.y+'px';
+});
+const endDrag=()=>{drag=null};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+window.addEventListener('resize',()=>{const w=fullW();if(Math.abs(w-lastW)>2){lastW=w;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render()}});
+render();
+</script>
+</body>
+</html>
