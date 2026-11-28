@@ -10,7 +10,7 @@ workflows:
     working_directory: mobile
     environment:
       flutter: stable
-      java: 17
+      java: 21   # 最新の Android ビルドツールは Java 21 が必要
     scripts:
       - name: プラットフォーム用ファイルを生成
         script: |
