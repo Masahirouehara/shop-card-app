@@ -40,6 +40,28 @@ users/{uid}/folders/{folderId}     フォルダ名
 3. 数分後に https://masahirouehara.github.io/shop-card-app/web/ で開ける
 4. **承認済みドメインを追加する**：Firebaseコンソール →「Authentication」→「設定」→「承認済みドメイン」に `masahirouehara.github.io` を追加
 
+## 個人用アプリ（Flutter・`mobile/`）
+
+App Store / Google Play に出すための個人用アプリです。お店用は当面 Web 版（`web/`）を使います。
+
+- QRコードをアプリ内のカメラで読み取り、カードを保存（Web版のQR形式にそのまま対応）
+- フォルダ：すべて・お気に入り・取得日別・場所別・自分で作るフォルダ
+- お店からのおすすめ情報の表示
+- 「設定」から、すべてのデータとアカウントを削除できる（ストアの審査要件）
+- 個人情報は預からない（匿名ログイン）
+- パッケージ名／バンドルID：`com.masahirouehara.shopcard`
+
+`android/` と `ios/` のフォルダはリポジトリに入れず、ビルドのたびに Codemagic 上で `flutter create` して作ります（`codemagic.yaml` を参照）。
+
+### ビルドまでの準備
+
+1. Firebase コンソールで Android アプリ（パッケージ名 `com.masahirouehara.shopcard`）と iOS アプリ（バンドルID `com.masahirouehara.shopcard`）を登録し、`google-services.json` と `GoogleService-Info.plist` の値を `mobile/lib/firebase_options.dart` に入れる
+2. [Codemagic](https://codemagic.io) に GitHub アカウントでサインアップし、このリポジトリを追加する
+3. ワークフロー「Android テスト版（APK）」を実行すると、Android スマホに入れて試せる APK ができる
+4. iOS は Apple Developer Program 登録後、Codemagic に App Store Connect の API キーを登録してから「iOS（TestFlight）」を実行する
+
+プライバシーポリシー：`web/privacy.html`（公開前に連絡先を記入する）
+
 ## 方針
 
 - 漏洩すると困る情報（暗証番号など）は扱わないサービスにする。利用者側で保存するのは、どのカードをいつ保存したか・お気に入り・フォルダ分けだけ。

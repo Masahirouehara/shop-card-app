@@ -1,0 +1,83 @@
+# Codemagic のビルド設定（個人用アプリ：mobile/）
+# android-test : Android のテスト用 APK を作る（ストア登録なしで、Android スマホに入れて試せる）
+# ios-testflight : iOS をビルドして TestFlight に送る（Apple Developer Program 登録と、Codemagic での App Store Connect 連携が必要）
+
+workflows:
+  android-test:
+    name: Android テスト版（APK）
+    max_build_duration: 60
+    instance_type: linux_x2
+    working_directory: mobile
+    environment:
+      flutter: stable
+      java: 17
+    scripts:
+      - name: プラットフォーム用ファイルを生成
+        script: |
+          flutter create --org com.masahirouehara --project-name shopcard --platforms android,ios .
+      - name: Android の設定（アプリ名・最小OSバージョン）
+        script: |
+          F=android/app/build.gradle.kts
+          [ -f "$F" ] || F=android/app/build.gradle
+          sed -i -E 's/minSdk(Version)? *=? *flutter\.minSdkVersion/minSdk = 24/' "$F"
+          grep -n "minSdk" "$F"
+          sed -i 's/android:label="shopcard"/android:label="ショップカード"/' android/app/src/main/AndroidManifest.xml
+      - name: 依存パッケージを取得
+        script: flutter pub get
+      - name: APK をビルド
+        script: flutter build apk --release
+    artifacts:
+      - mobile/build/app/outputs/flutter-apk/*.apk
+      - build/app/outputs/flutter-apk/*.apk
+
+  ios-testflight:
+    name: iOS（TestFlight）
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+    working_directory: mobile
+    integrations:
+      app_store_connect: App Store Connect   # Codemagic の Team settings で作った連携の名前
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.masahirouehara.shopcard
+    scripts:
+      - name: プラットフォーム用ファイルを生成
+        script: |
+          flutter create --org com.masahirouehara --project-name shopcard --platforms android,ios .
+      - name: iOS の設定（カメラ利用の説明・アプリ名・最小OSバージョン）
+        script: |
+          PL=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Delete :NSCameraUsageDescription" $PL 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string お店のQRコードを読み取るためにカメラを使います" $PL
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName ショップカード" $PL || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string ショップカード" $PL
+          /usr/libexec/PlistBuddy -c "Delete :ITSAppUsesNonExemptEncryption" $PL 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/Runner.xcodeproj/project.pbxproj
+      - name: 依存パッケージを取得
+        script: |
+          flutter pub get
+          flutter build ios --config-only --no-codesign
+          if grep -q "platform :ios" ios/Podfile; then
+            sed -i '' -E "s/^#? *platform :ios, '[0-9.]+'/platform :ios, '15.0'/" ios/Podfile
+          else
+            sed -i '' "1s/^/platform :ios, '15.0'\n/" ios/Podfile
+          fi
+          cd ios && pod install --repo-update
+      - name: 署名の設定
+        script: xcode-project use-profiles
+      - name: IPA をビルド
+        script: |
+          flutter build ipa --release \
+            --build-number=$(($(date +%s)/60)) \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - mobile/build/ios/ipa/*.ipa
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
