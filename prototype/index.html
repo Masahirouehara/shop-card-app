@@ -11,8 +11,9 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:#ece9e2;font-family:'Noto Sans JP',system-ui,sans-serif;color:#1f1f1f;-webkit-font-smoothing:antialiased}
-#app{max-width:480px;margin:0 auto;min-height:100vh;background:#faf9f6;padding-bottom:40px;--acc:#3f4bd1;--acc-bg:#eceefd}
-#app.user{--acc:#0d8263;--acc-bg:#e3f4ee}
+body{--acc:#3f4bd1;--acc-bg:#eceefd}
+body.user{--acc:#0d8263;--acc-bg:#e3f4ee}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:#faf9f6;padding-bottom:40px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .head{position:sticky;top:0;z-index:20;background:rgba(250,249,246,.95);backdrop-filter:blur(6px);padding:12px 16px 10px;border-bottom:1px solid #e6e2d9}
@@ -222,7 +223,7 @@ const cardInner=c=>c.mode==='free'?freeInner(c,false):tplInner(c);
 function cardBox(c,w,inner){return `<div class="cbox" style="width:${w}px;height:${Math.round(w*H/W)}px"><div class="cinner" style="transform:scale(${w/W})">${inner||cardInner(c)}</div></div>`}
 
 function render(){
-  const app=$('app');app.className=U.mode;
+  const app=$('app');document.body.className=U.mode;
   app.innerHTML=`<div class="head"><div class="brand"><span>ショップカード（試作版）</span><span>${U.mode==='shop'?'お店の方向け':'お客さま向け'}</span></div>
   <div class="modes"><button data-a="mode" data-v="shop" class="${U.mode==='shop'?'on':''}">お店用アプリ</button><button data-a="mode" data-v="user" class="${U.mode==='user'?'on':''}">個人用アプリ</button></div></div>
   <div class="wrap">${U.mode==='shop'?shopScreen():userScreen()}</div>`;
@@ -379,7 +380,7 @@ function addToWallet(id){
   if(went(id)){toast('このカードはすでに保存されています');U.user={view:'detail',id,folder:U.user.folder};render();return}
   S.wallet.push({cardId:id,at:Date.now(),fav:false,folders:[]});save();
   U.user={view:'detail',id,folder:U.user.folder};render();window.scrollTo(0,0);
-  modal(`<h3>カードを保存しました</h3>${cardBox(c,Math.min(fullW(),448))}<p class="muted">「取得日別」「場所別（${esc(c.area||'エリア未設定')}）」に自動で整理されます。</p><div class="acts"><button class="btn" data-a="fav" data-id="${id}" data-close="1">☆ お気に入りに追加</button><button class="btn pri" data-a="close">OK</button></div>`,true);
+  modal(`<h3>カードを保存しました</h3>${cardBox(c,Math.min(fullW()-32,416))}<p class="muted">「取得日別」「場所別（${esc(c.area||'エリア未設定')}）」に自動で整理されます。</p><div class="acts"><button class="btn" data-a="fav" data-id="${id}" data-close="1">☆ お気に入りに追加</button><button class="btn pri" data-a="close">OK</button></div>`,true);
 }
 async function decodeScan(file){
   const st=$('scan-st');if(st)st.textContent='読み取り中…';
