@@ -6,7 +6,7 @@ workflows:
   android-test:
     name: Android テスト版（APK）
     max_build_duration: 60
-    instance_type: linux_x2
+    instance_type: mac_mini_m2   # 無料プランで使えるのは macOS の環境
     working_directory: mobile
     environment:
       flutter: stable
@@ -19,9 +19,9 @@ workflows:
         script: |
           F=android/app/build.gradle.kts
           [ -f "$F" ] || F=android/app/build.gradle
-          sed -i -E 's/minSdk(Version)? *=? *flutter\.minSdkVersion/minSdk = 24/' "$F"
+          perl -pi -e 's/minSdk(Version)?\s*=?\s*flutter\.minSdkVersion/minSdk = 24/' "$F"
           grep -n "minSdk" "$F"
-          sed -i 's/android:label="shopcard"/android:label="ショップカード"/' android/app/src/main/AndroidManifest.xml
+          perl -pi -e 's/android:label="shopcard"/android:label="ショップカード"/' android/app/src/main/AndroidManifest.xml
       - name: 依存パッケージを取得
         script: flutter pub get
       - name: APK をビルド
