@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // お店のカード：ログイン中なら誰でも読める。作成・変更・削除はカードの持ち主（お店）だけ。
+    // お店は匿名ではないアカウント（メール/パスワード）でログインしている必要がある。
+    match /cards/{cardId} {
+      allow read: if request.auth != null;
+      allow create: if isShop()
+                    && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isShop()
+                    && resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if isShop() && resource.data.ownerUid == request.auth.uid;
+
+      // おすすめ情報：読むのは誰でも、書くのはカードの持ち主だけ。
+      // 製品版では、決済が終わったあとにサーバー側（Cloud Functions）から書き込む形にする。
+      match /offers/{offerId} {
+        allow read: if request.auth != null;
+        allow write: if isShop()
+                     && get(/databases/$(database)/documents/cards/$(cardId)).data.ownerUid == request.auth.uid;
+      }
+    }
+
+    // 利用者ごとの保存カード・フォルダ：本人だけが読み書きできる。
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    function isShop() {
+      return request.auth != null
+          && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+  }
+}

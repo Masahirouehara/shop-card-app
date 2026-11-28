@@ -15,6 +15,31 @@
 - 「場所別」は、お店が入力したエリアで分けています。
 - おすすめ情報の配信料金（1回 ¥300）は仮の金額で、実際の請求は発生しません。
 
+## Firebase版（web）
+
+`web/index.html` は、データを Firebase（Authentication・Firestore）に保存する版です。お店のスマホで作ったカードを、別のスマホで読み取って保存できます。
+
+- お店：メールアドレスとパスワードでログインして、カードの作成・編集・おすすめ情報の配信を行う
+- お客さま：ログイン操作なし（匿名ログイン）で、QRを読み取ってカードを保存する
+- QRコードの中身は `https://…/web/?card=カードID` 形式のURL。スマホの標準カメラで読み取っても、アプリが開いてカードが保存される
+- 画像（ロゴ・背景など）は小さく圧縮して Firestore に直接保存（無料の Spark プランのまま使える）
+
+### データ構造
+
+```
+cards/{cardId}                     お店のカード（ownerUid・デザイン・店舗情報・latestOffer）
+cards/{cardId}/offers/{offerId}    おすすめ情報
+users/{uid}/wallet/{cardId}        保存日時・お気に入り・所属フォルダ
+users/{uid}/folders/{folderId}     フォルダ名
+```
+
+### 公開手順
+
+1. **セキュリティルールを反映する**：Firebaseコンソール →「Firestore」→「ルール」タブに、`firestore.rules` の中身を貼り付けて「公開」
+2. **GitHub Pages を有効にする**：このリポジトリの「Settings」→「Pages」→ Source を「Deploy from a branch」、Branch を `main` / `(root)` にして「Save」
+3. 数分後に https://masahirouehara.github.io/shop-card-app/web/ で開ける
+4. **承認済みドメインを追加する**：Firebaseコンソール →「Authentication」→「設定」→「承認済みドメイン」に `masahirouehara.github.io` を追加
+
 ## 方針
 
 - 漏洩すると困る情報（暗証番号など）は扱わないサービスにする。利用者側で保存するのは、どのカードをいつ保存したか・お気に入り・フォルダ分けだけ。

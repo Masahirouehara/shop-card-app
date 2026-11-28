@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ショップカード 試作版（Firebase版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#ece9e2;font-family:'Noto Sans JP',system-ui,sans-serif;color:#1f1f1f;-webkit-font-smoothing:antialiased}
+body{--acc:#3f4bd1;--acc-bg:#eceefd}
+body.user{--acc:#0d8263;--acc-bg:#e3f4ee}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:#faf9f6;padding-bottom:40px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.head{position:sticky;top:0;z-index:20;background:rgba(250,249,246,.95);backdrop-filter:blur(6px);padding:12px 16px 10px;border-bottom:1px solid #e6e2d9}
+.brand{font-size:12px;color:#7a766d;margin-bottom:8px;display:flex;justify-content:space-between}
+.modes{display:grid;grid-template-columns:1fr 1fr;background:#ebe8e0;border-radius:12px;padding:3px}
+.modes button{border:0;background:transparent;padding:9px 4px;border-radius:9px;font-weight:500;font-size:14px;color:#6b675f}
+.modes button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.wrap{padding:16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.bar h1{font-size:20px;margin:0;font-weight:700}
+.bar h2{font-size:17px;margin:0;font-weight:700;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back{border:0;background:none;color:var(--acc);font-weight:500;padding:6px 0;min-width:64px;text-align:left}
+.sp{min-width:64px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #d9d5cb;background:#fff;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.big{width:100%;padding:14px;font-size:15px;border-radius:12px}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.danger{color:#b3261e;border-color:#efc9c5}
+.btn.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.muted{color:#7a766d;font-size:13px;line-height:1.6}
+.sec{margin-top:22px}
+.sec h3{font-size:14px;margin:0 0 10px;color:#4a463f;font-weight:700}
+.panel{background:#fff;border:1px solid #e6e2d9;border-radius:14px;padding:14px}
+.cbox{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.07);background:#fff;flex:none}
+.cinner{position:absolute;left:0;top:0;width:340px;height:206px;transform-origin:0 0;overflow:hidden}
+.tpl{position:absolute;inset:0;font-family:'Noto Sans JP',sans-serif;--c:#333}
+.tpl>*{position:absolute}
+.tpl .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl .info{line-height:1.6;white-space:nowrap}
+.tpl img.lg{object-fit:cover}
+.t-simple{background:#fff}
+.t-simple .stripe{left:0;top:0;bottom:0;width:10px;background:var(--c)}
+.t-simple .cat{left:28px;top:22px;font-size:10px;color:var(--c);letter-spacing:.12em;font-weight:500}
+.t-simple .nm{left:28px;top:38px;font-size:24px;font-weight:700;max-width:230px}
+.t-simple .cp{left:28px;top:76px;font-size:11px;color:#555;width:230px;line-height:1.5}
+.t-simple .info{left:28px;bottom:16px;font-size:9.5px;color:#444}
+.t-simple .lg{right:20px;top:20px;width:56px;height:56px;border-radius:8px}
+.t-cafe{font-family:'Zen Maru Gothic','Noto Sans JP',sans-serif}
+.t-cafe .mk{left:22px;top:22px;width:64px;height:64px;border-radius:50%;background:var(--c);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.t-cafe .mk img{width:100%;height:100%;object-fit:cover}
+.t-cafe .nm{left:100px;top:30px;font-size:22px;font-weight:700;color:var(--c);max-width:220px}
+.t-cafe .cat{left:101px;top:63px;font-size:10px;color:#8a7967}
+.t-cafe .cp{left:22px;top:102px;font-size:11.5px;color:#5a4636;width:296px;line-height:1.5}
+.t-cafe .info{left:22px;bottom:14px;font-size:9.5px;color:#6b5a4a}
+.t-modern{background:var(--c);color:#fff}
+.t-modern .nm{left:24px;top:26px;font-size:26px;font-weight:700;letter-spacing:.02em;max-width:220px}
+.t-modern .cat{left:25px;top:64px;font-size:10px;opacity:.7;letter-spacing:.2em}
+.t-modern .ln{left:24px;top:86px;width:32px;height:3px;background:#fff;opacity:.6}
+.t-modern .cp{left:24px;top:98px;font-size:11px;opacity:.9;width:210px;line-height:1.5}
+.t-modern .info{right:24px;bottom:16px;font-size:9.5px;opacity:.85;text-align:right}
+.t-modern .lg{right:24px;top:24px;width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}
+.t-wa{background:#f7f3ea;font-family:'Shippori Mincho',serif}
+.t-wa .fr{left:8px;top:8px;right:8px;bottom:8px;border:1px solid var(--c);opacity:.45}
+.t-wa .seal{right:24px;top:24px;width:46px;height:46px;background:var(--c);color:#fff;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}
+.t-wa .seal img{width:100%;height:100%;object-fit:cover}
+.t-wa .cat{left:28px;top:28px;font-size:10px;color:var(--c);letter-spacing:.2em}
+.t-wa .nm{left:28px;top:44px;font-size:26px;font-weight:700;color:#2b2b2b;max-width:220px}
+.t-wa .cp{left:28px;top:88px;font-size:11.5px;color:#444;width:250px;line-height:1.5}
+.t-wa .info{left:28px;bottom:18px;font-size:9.5px;color:#555}
+.free{position:absolute;inset:0;background-size:cover;background-position:center}
+.fe{position:absolute;white-space:pre;line-height:1.35;user-select:none;-webkit-user-select:none}
+img.fe{height:auto;display:block;pointer-events:none}
+.free-edit{touch-action:none}
+.free-edit .fe{cursor:grab;pointer-events:auto;outline:1px dashed transparent;outline-offset:2px}
+.free-edit .fe.sel{outline-color:#3f4bd1}
+.list{display:flex;flex-direction:column;gap:18px}
+.item{cursor:pointer}
+.meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+.meta .nm{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .dt{color:#8a867d;font-size:12px}
+.star{color:#e0a100}
+.badge{background:#fff1d6;color:#8a5a00;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px;margin:0 -16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid #d9d5cb;background:#fff;border-radius:99px;padding:7px 14px;font-size:13px;white-space:nowrap;font-weight:500}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grp{font-size:13px;font-weight:700;color:#5a564e;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.grp:first-child{margin-top:4px}
+.grp span{font-weight:400;color:#8a867d}
+.empty{text-align:center;padding:40px 16px;color:#7a766d;font-size:14px;line-height:1.8}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:12px;color:#6b675f;margin-bottom:4px;font-weight:500}
+.field input,.field textarea,.field select{width:100%;border:1px solid #d9d5cb;border-radius:10px;padding:10px 12px;background:#fff;font-size:15px}
+.field textarea{resize:vertical;min-height:64px}
+.field input:focus,.field textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.tpls{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.tpls::-webkit-scrollbar{display:none}
+.tp{border:2px solid transparent;border-radius:12px;padding:4px;background:none;text-align:center;font-size:12px;color:#5a564e}
+.tp.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.tp .cbox{margin-bottom:4px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d9d5cb;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--acc)}
+input[type=color]{width:36px;height:32px;border:1px solid #d9d5cb;border-radius:8px;padding:2px;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.props{margin-top:12px;padding-top:12px;border-top:1px solid #eee9df}
+.props .row{margin-bottom:10px}
+.props label.l{font-size:12px;color:#6b675f;min-width:52px}
+input[type=range]{flex:1;accent-color:var(--acc)}
+.qrw{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;background:#fff;border:1px solid #e6e2d9;border-radius:14px}
+.qr{background:#fff;padding:8px;line-height:0}
+.qr img,.qr canvas{display:block}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7a766d}
+.offer{background:#fffaf0;border:1px solid #f1e0bd;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.offer b{display:block;font-size:15px;margin-bottom:4px}
+.offer p{margin:0;font-size:13px;line-height:1.6;color:#4a463f;white-space:pre-wrap}
+.offer .until{font-size:11px;color:#8a7a5a;margin-top:6px}
+.info-list{background:#fff;border:1px solid #e6e2d9;border-radius:14px;overflow:hidden}
+.info-list div{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid #f0ece4;font-size:14px}
+.info-list div:last-child{border-bottom:0}
+.info-list dt{color:#8a867d;min-width:68px;font-size:13px}
+.info-list dd{margin:0;flex:1;word-break:break-all}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scanbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 16px;border:2px dashed #c8d9d1;border-radius:16px;background:#f3faf7;text-align:center}
+.demo{display:flex;align-items:center;gap:12px;padding:10px;background:#fff;border:1px solid #e6e2d9;border-radius:12px;margin-bottom:8px}
+.demo .tx{flex:1;min-width:0}
+.demo .tx b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgba(20,18,14,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#faf9f6;width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 16px 28px}
+.sheet h3{margin:0 0 12px;font-size:17px}
+.ov.center{align-items:center;padding:16px}
+.ov.center .sheet{border-radius:18px}
+.price{display:flex;justify-content:space-between;align-items:baseline;padding:14px;background:#fff;border:1px solid #e6e2d9;border-radius:12px;margin:12px 0}
+.price b{font-size:22px}
+.check{display:flex;align-items:center;gap:10px;padding:12px;background:#fff;border:1px solid #e6e2d9;border-radius:10px;margin-bottom:8px;font-size:14px}
+.check input{width:18px;height:18px;accent-color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#262420;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:90vw;text-align:center;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.foot{text-align:center;margin-top:30px}
+.linkbtn{border:0;background:none;color:#8a867d;font-size:12px;text-decoration:underline}
+.note{font-size:12px;color:#8a7a5a;background:#fdf6e6;border-radius:10px;padding:10px 12px;line-height:1.6;margin-top:10px}
+.auth{max-width:380px;margin:10px auto}
+.auth .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.err{color:#b3261e;font-size:13px;margin:4px 0 10px;min-height:18px}
+.loading{text-align:center;color:#8a867d;padding:60px 0;font-size:14px}
+.cam{position:relative;width:100%;aspect-ratio:1;background:#111;border-radius:16px;overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;inset:18%;border:3px solid rgba(255,255,255,.85);border-radius:16px}
+.gone{background:#f3f1ec;border:1px dashed #d9d5cb;border-radius:10px;padding:24px;text-align:center;color:#8a867d;font-size:13px}
+.acct{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#7a766d;margin-top:28px;padding-top:14px;border-top:1px solid #e6e2d9}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">読み込み中…</div></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, collection, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCswxLQyz-Wj1_ZDNxMwV4-4vvySy-M3N4",
+  authDomain: "shop-card-app-123fc.firebaseapp.com",
+  projectId: "shop-card-app-123fc",
+  storageBucket: "shop-card-app-123fc.firebasestorage.app",
+  messagingSenderId: "233835195759",
+  appId: "1:233835195759:web:9eccad8e22084cbed6cc9a"
+};
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const db = getFirestore(fb);
+
+const W=340,H=206,PRICE=300,MAXDOC=900000;
+const TPLS=[['simple','シンプル'],['cafe','カフェ'],['modern','モダン'],['wa','和風']];
+const COLORS=['#2f3a8f','#1f2a44','#8a5a3b','#9b2d30','#2e7d5b','#c47f17','#c2185b','#444444'];
+const FONTS=[['Noto Sans JP','ゴシック'],['Zen Maru Gothic','丸ゴシック'],['Shippori Mincho','明朝']];
+const CARD_FIELDS=['mode','template','color','name','catch','category','area','address','tel','hours','web','logo','design'];
+const SITE=location.origin+location.pathname;
+const $=id=>document.getElementById(id);
+const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fmtD=t=>{const d=new Date(t);return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};
+const fmtDT=t=>{const d=new Date(t);return `${fmtD(t)} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const fullW=()=>Math.min(document.documentElement.clientWidth,480)-32;
+const expired=u=>u&&new Date(u+'T23:59:59')<new Date();
+const qrText=id=>SITE+'?card='+id;
+
+/* ---------- 状態 ---------- */
+const C={user:null,ready:false,cards:new Map(),myIds:[],myLoaded:false,wallet:new Map(),walletLoaded:false,folders:[],offers:new Map(),recent:null};
+const U={mode:'shop',shop:{view:'list',id:null},user:{view:'wallet',id:null,folder:'all'},edit:null,sel:null,pending:null,authTab:'login',busy:false};
+let unsubs=[],cardSubs=new Map(),drag=null,lastW=fullW(),cam=null,pendingCard=null;
+
+const params=new URLSearchParams(location.search);
+if(params.get('card')){pendingCard=params.get('card');U.mode='user';history.replaceState(null,'',location.pathname)}
+try{const m=localStorage.getItem('sc-mode');if(m&&!pendingCard)U.mode=m}catch(e){}
+
+const isShopUser=()=>C.user&&!C.user.isAnonymous;
+const card=id=>C.cards.get(id);
+const went=id=>C.wallet.get(id);
+const initial=c=>(c.name||'?').trim().charAt(0)||'?';
+function fail(e){console.error(e);const code=e&&e.code||'';toast(code==='permission-denied'?'この操作は許可されていません':'通信に失敗しました。電波の良い所でもう一度お試しください')}
+
+/* ---------- 認証とデータ購読 ---------- */
+onAuthStateChanged(auth,user=>{
+  unsubs.forEach(f=>f());unsubs=[];cardSubs.forEach(f=>f());cardSubs.clear();
+  C.cards.clear();C.myIds=[];C.myLoaded=false;C.wallet.clear();C.walletLoaded=false;C.folders=[];C.offers.clear();C.recent=null;
+  C.user=user;
+  if(!user){signInAnonymously(auth).catch(e=>{console.error(e);C.ready=true;render();toast('接続できませんでした')});return}
+  C.ready=true;
+  unsubs.push(onSnapshot(collection(db,'users',user.uid,'wallet'),snap=>{
+    C.wallet.clear();snap.forEach(d=>C.wallet.set(d.id,d.data()));C.walletLoaded=true;syncCardSubs();soft();
+  },fail));
+  unsubs.push(onSnapshot(collection(db,'users',user.uid,'folders'),snap=>{
+    C.folders=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at-b.at);soft();
+  },fail));
+  if(!user.isAnonymous){
+    unsubs.push(onSnapshot(query(collection(db,'cards'),where('ownerUid','==',user.uid)),snap=>{
+      C.myIds=snap.docs.map(d=>{C.cards.set(d.id,{id:d.id,...d.data()});return d.id});C.myLoaded=true;soft();
+    },fail));
+  }
+  if(pendingCard){const id=pendingCard;pendingCard=null;U.mode='user';addToWallet(id)}
+  render();
+});
+function syncCardSubs(){
+  for(const id of C.wallet.keys()){
+    if(cardSubs.has(id))continue;
+    cardSubs.set(id,onSnapshot(doc(db,'cards',id),d=>{
+      if(d.exists())C.cards.set(id,{id,...d.data()});else C.cards.set(id,{id,gone:true});soft();
+    },e=>{C.cards.set(id,{id,gone:true});soft()}));
+  }
+  for(const [id,f] of cardSubs){if(!C.wallet.has(id)&&!C.myIds.includes(id)){f();cardSubs.delete(id)}}
+}
+function soft(){
+  if(U.mode==='shop'&&U.shop.view==='edit')return;
+  if(U.mode==='user'&&U.user.view==='scan'&&cam)return;
+  render();
+}
+
+/* ---------- カード描画 ---------- */
+function infoLines(c){return [c.address,c.tel&&('TEL '+c.tel),c.hours,c.web].filter(Boolean).slice(0,3).map(esc).join('<br>')}
+function tplInner(c){
+  const t=c.template||'simple',lg=c.logo,n=esc(c.name||'店名'),cp=esc(c.catch),cat=esc(c.category),inf=infoLines(c);
+  const st=`style="--c:${esc(c.color||'#333')}"`;
+  if(t==='cafe')return `<div class="tpl t-cafe" ${st}><div style="position:absolute;inset:0;background:var(--c);opacity:.10"></div><div class="mk">${lg?`<img src="${lg}">`:esc(initial(c))}</div><div class="nm">${n}</div><div class="cat">${cat}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
+  if(t==='modern')return `<div class="tpl t-modern" ${st}><div class="nm">${n}</div><div class="cat">${cat}</div><div class="ln"></div><div class="cp">${cp}</div>${lg?`<img class="lg" src="${lg}">`:''}<div class="info">${inf}</div></div>`;
+  if(t==='wa')return `<div class="tpl t-wa" ${st}><div class="fr"></div><div class="seal">${lg?`<img src="${lg}">`:esc(initial(c))}</div><div class="cat">${cat}</div><div class="nm">${n}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
+  return `<div class="tpl t-simple" ${st}><div class="stripe"></div>${lg?`<img class="lg" src="${lg}">`:''}<div class="cat">${cat}</div><div class="nm">${n}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
+}
+function freeInner(c,editing){
+  const d=c.design||{bg:'#fff',els:[]};
+  const bg=`background-color:${esc(d.bg||'#fff')};${d.bgImg?`background-image:url(${d.bgImg});`:''}`;
+  return `<div class="free" style="${bg}">${(d.els||[]).map(el=>{
+    const sel=editing&&U.sel===el.id?' sel':'',ide=editing?` data-eid="${el.id}"`:'';
+    if(el.type==='img')return `<img class="fe${sel}"${ide} src="${el.src}" style="left:${el.x}px;top:${el.y}px;width:${el.w}px">`;
+    return `<div class="fe${sel}"${ide} style="left:${el.x}px;top:${el.y}px;font-size:${el.size}px;color:${esc(el.color)};font-weight:${el.bold?700:400};font-family:'${esc(el.font)}',sans-serif">${esc(el.text)}</div>`;
+  }).join('')}</div>`;
+}
+const cardInner=c=>c.mode==='free'?freeInner(c,false):tplInner(c);
+function cardBox(c,w){
+  if(c.gone)return `<div class="gone" style="width:${w}px">このカードはお店によって削除されました</div>`;
+  return `<div class="cbox" style="width:${w}px;height:${Math.round(w*H/W)}px"><div class="cinner" style="transform:scale(${w/W})">${cardInner(c)}</div></div>`;
+}
+
+/* ---------- 画面 ---------- */
+function render(){
+  if(!(U.mode==='user'&&U.user.view==='scan'))stopCam();
+  const app=$('app');document.body.className=U.mode;
+  let body;
+  if(!C.ready||!C.user)body='<div class="loading">読み込み中…</div>';
+  else body=U.mode==='shop'?shopScreen():userScreen();
+  app.innerHTML=`<div class="head"><div class="brand"><span>ショップカード（試作版）</span><span>${U.mode==='shop'?'お店の方向け':'お客さま向け'}</span></div>
+  <div class="modes"><button data-a="mode" data-v="shop" class="${U.mode==='shop'?'on':''}">お店用アプリ</button><button data-a="mode" data-v="user" class="${U.mode==='user'?'on':''}">個人用アプリ</button></div></div>
+  <div class="wrap">${body}</div>`;
+  mountQR();
+  const oc=document.querySelector('.chip.on');if(oc)oc.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function mountQR(root){
+  (root||document).querySelectorAll('[data-qr]').forEach(el=>{
+    if(el.dataset.done)return;el.dataset.done=1;const s=+el.dataset.size||160;
+    if(window.QRCode){new QRCode(el,{text:el.dataset.qr,width:s,height:s,correctLevel:QRCode.CorrectLevel.M})}
+    else el.innerHTML=`<div style="width:${s}px;height:${s}px;display:flex;align-items:center;justify-content:center;border:1px solid #ddd;font-size:12px">QRコード</div>`;
+  });
+}
+
+/* ----- お店用 ----- */
+function authScreen(){
+  const reg=U.authTab==='register';
+  return `<div class="auth"><div class="bar"><h1>お店のログイン</h1></div>
+  <p class="muted">カードを作ったり編集したりするには、お店のアカウントでログインしてください。</p>
+  <div class="tabs"><button class="btn ${!reg?'on':''}" data-a="auth-tab" data-v="login">ログイン</button><button class="btn ${reg?'on':''}" data-a="auth-tab" data-v="register">新しく登録</button></div>
+  <form id="auth-form"><label class="field"><span>メールアドレス</span><input id="a-email" type="email" autocomplete="email" required></label>
+  <label class="field"><span>パスワード${reg?'（6文字以上）':''}</span><input id="a-pass" type="password" autocomplete="${reg?'new-password':'current-password'}" required minlength="6"></label>
+  <div class="err" id="a-err"></div>
+  <button class="btn pri big" type="submit" ${U.busy?'disabled':''}>${reg?'登録してはじめる':'ログイン'}</button></form>
+  <p class="note">お店のアカウントは、お客さまとしてカードを保存するときのデータとは別になります。</p></div>`;
+}
+function shopScreen(){
+  if(!isShopUser())return authScreen();
+  const v=U.shop.view;
+  if(v==='edit'&&U.edit)return editor();
+  if(v==='detail'&&card(U.shop.id))return shopDetail(card(U.shop.id));
+  if(!C.myLoaded)return '<div class="loading">読み込み中…</div>';
+  const mine=C.myIds.map(card).filter(Boolean).sort((a,b)=>b.updatedAt-a.updatedAt);
+  return `<div class="bar"><h1>お店のカード</h1></div>
+  <button class="btn pri big" data-a="new-card">＋ 新しいカードを作る</button>
+  <div class="sec">${mine.length?`<div class="list">${mine.map(c=>`<div class="item" data-a="open-shop" data-id="${c.id}">${cardBox(c,fullW())}<div class="meta"><span class="nm">${esc(c.name)}</span>${c.latestOffer?'<span class="badge">おすすめ配信中</span>':''}<span class="dt">${fmtD(c.updatedAt)} 更新</span></div></div>`).join('')}</div>`
+  :`<div class="empty">まだカードがありません。<br>テンプレートを選んで、数分でお店のカードが作れます。</div>`}</div>
+  <div class="acct"><span>${esc(C.user.email||'')}</span><button class="linkbtn" data-a="logout">ログアウト</button></div>`;
+}
+function newDraft(){return {id:uid(),isNew:true,mode:'template',template:'simple',color:COLORS[0],name:'',catch:'',category:'',area:'',address:'',tel:'',hours:'',web:'',logo:null,design:null}}
+function initFree(e){
+  const c=e.color||'#333';
+  e.design={bg:'#ffffff',bgImg:null,els:[
+    {id:uid(),type:'text',x:24,y:22,text:e.category||'カテゴリ',size:11,color:c,bold:true,font:'Noto Sans JP'},
+    {id:uid(),type:'text',x:24,y:40,text:e.name||'店名',size:26,color:'#222222',bold:true,font:'Noto Sans JP'},
+    {id:uid(),type:'text',x:24,y:84,text:e.catch||'キャッチコピー',size:12,color:'#555555',bold:false,font:'Noto Sans JP'},
+    {id:uid(),type:'text',x:24,y:146,text:[e.address,e.tel&&('TEL '+e.tel),e.hours].filter(Boolean).join('\n')||'住所・電話番号など',size:10,color:'#444444',bold:false,font:'Noto Sans JP'}]};
+}
+function editor(){
+  const e=U.edit,w=fullW();
+  const fields=[['name','店名（必須）','例：珈琲 こもれび'],['catch','キャッチコピー','例：自家焙煎の一杯を'],['category','業種','例：カフェ'],['area','エリア（場所別フォルダで使います）','例：吉祥寺'],['address','住所',''],['tel','電話番号',''],['hours','営業時間・定休日',''],['web','Web・SNS','']];
+  return `<div class="bar"><button class="back" data-a="cancel-edit">← 戻る</button><h2>${e.isNew?'カードを作成':'カードを編集'}</h2><span class="sp"></span></div>
+  <div id="pv">${e.mode==='free'?`<div class="cbox" style="width:${w}px;height:${Math.round(w*H/W)}px"><div class="cinner free-edit" id="fc" style="transform:scale(${w/W})">${freeInner(e,true)}</div></div>`:cardBox(e,w)}</div>
+  <div class="seg"><button class="btn ${e.mode==='template'?'on':''}" data-a="emode" data-v="template">テンプレートで作る</button><button class="btn ${e.mode==='free'?'on':''}" data-a="emode" data-v="free">自由にデザイン</button></div>
+  ${e.mode==='template'?tplPanel():freePanel()}
+  <div class="sec"><h3>お店の情報</h3><div class="panel">
+  ${fields.map(([k,l,p])=>`<label class="field"><span>${l}</span><input data-f="${k}" value="${esc(e[k])}" placeholder="${p}"></label>`).join('')}
+  ${e.mode==='free'?'<p class="muted" style="margin:0">自由デザインのときも、この情報はお客さまのカード詳細画面と「場所別」フォルダに使われます。</p>':''}
+  </div></div>
+  <div class="sec"><button class="btn pri big" data-a="save-card" ${U.busy?'disabled':''}>${U.busy?'保存中…':'保存してQRコードを発行'}</button></div>`;
+}
+function tplPanel(){
+  const e=U.edit;
+  return `<div class="panel"><h3 style="margin:0 0 8px;font-size:14px">テンプレート</h3>
+  <div class="tpls">${TPLS.map(([k,l])=>`<button class="tp ${e.template===k?'on':''}" data-a="tpl" data-v="${k}">${cardBox(Object.assign({},e,{template:k,mode:'template'}),132)}${l}</button>`).join('')}</div>
+  <h3 style="margin:12px 0 8px;font-size:14px">テーマカラー</h3>
+  <div class="swatches">${COLORS.map(c=>`<button class="sw ${e.color===c?'on':''}" style="background:${c}" data-a="color" data-v="${c}" aria-label="${c}"></button>`).join('')}<input type="color" data-f="color" value="${esc(e.color)}" aria-label="色を選ぶ"></div>
+  <h3 style="margin:14px 0 8px;font-size:14px">ロゴ・写真</h3>
+  <div class="row"><label class="btn sm">画像を選ぶ<input type="file" accept="image/*" data-up="logo" hidden></label>${e.logo?'<button class="btn sm" data-a="logo-clear">外す</button>':'<span class="muted">なしでも作れます</span>'}</div></div>`;
+}
+function freePanel(){
+  const e=U.edit,d=e.design,el=d.els.find(x=>x.id===U.sel);
+  let props='<p class="muted" style="margin:10px 0 0">文字や画像をタップすると選択、ドラッグで移動できます。</p>';
+  if(el&&el.type==='text')props=`<div class="props">
+    <label class="field"><span>文字</span><textarea data-ep="text" rows="2">${esc(el.text)}</textarea></label>
+    <div class="row"><label class="l">大きさ</label><input type="range" min="8" max="64" value="${el.size}" data-ep="size"></div>
+    <div class="row"><label class="l">書体</label><select data-ep="font" style="flex:1;border:1px solid #d9d5cb;border-radius:8px;padding:6px">${FONTS.map(([f,l])=>`<option value="${f}" ${el.font===f?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="row"><label class="l">色</label><input type="color" data-ep="color" value="${esc(el.color)}"><button class="btn sm ${el.bold?'on':''}" data-a="bold">太字</button><span style="flex:1"></span><button class="btn sm danger" data-a="del-el">削除</button></div></div>`;
+  if(el&&el.type==='img')props=`<div class="props">
+    <div class="row"><label class="l">大きさ</label><input type="range" min="20" max="340" value="${el.w}" data-ep="w"></div>
+    <div class="row"><span style="flex:1"></span><button class="btn sm danger" data-a="del-el">削除</button></div></div>`;
+  return `<div class="panel" id="fp"><div class="row"><button class="btn sm" data-a="add-text">＋ 文字</button><label class="btn sm">＋ 画像<input type="file" accept="image/*" data-up="el-img" hidden></label>
+  <label class="btn sm" style="gap:6px">背景色<input type="color" data-ff="bg" value="${esc(d.bg)}" style="width:26px;height:22px;padding:0;border:0"></label>
+  <label class="btn sm">背景画像<input type="file" accept="image/*" data-up="bgimg" hidden></label>${d.bgImg?'<button class="btn sm" data-a="bg-clear">背景画像を外す</button>':''}</div>${props}</div>`;
+}
+function refreshPreview(){const p=$('pv');if(p&&U.edit.mode==='template')p.innerHTML=cardBox(U.edit,fullW())}
+function refreshCanvas(){const fc=$('fc');if(fc)fc.innerHTML=freeInner(U.edit,true)}
+function refreshPanel(){const p=$('fp');if(p)p.outerHTML=freePanel()}
+function selEl(){return U.edit&&U.edit.design&&U.edit.design.els.find(x=>x.id===U.sel)}
+function shopDetail(c){
+  const offers=C.offers.get(c.id);
+  return `<div class="bar"><button class="back" data-a="back-shop">← 一覧</button><h2>${esc(c.name)}</h2><span class="sp"></span></div>
+  ${cardBox(c,fullW())}
+  <div class="sec"><div class="qrw"><div class="qr" data-qr="${esc(qrText(c.id))}" data-size="170"></div><div class="mono">カードID：${c.id}</div><p class="muted" style="margin:0;text-align:center">このQRコードを店頭に置くと、お客さまがスマホのカメラか個人用アプリで読み取って、カードを保存できます。</p></div></div>
+  <div class="sec acts"><button class="btn" data-a="show-qr" data-id="${c.id}">店頭掲示用に表示</button><button class="btn" data-a="edit-card" data-id="${c.id}">カードを編集</button></div>
+  <div class="sec"><h3>おすすめ情報の配信（有料オプション）</h3>
+  <div class="panel"><p class="muted" style="margin:0 0 12px">このカードを保存しているお客さまのアプリに、新メニューやキャンペーンなどのおすすめ情報を届けます。1回の配信ごとに ¥${PRICE}（仮）です。</p>
+  <button class="btn pri big" data-a="offer-new" data-id="${c.id}">おすすめ情報を配信する</button></div>
+  ${offers?offers.map(o=>offerHtml(o,true)).join(''):'<p class="muted">読み込み中…</p>'}</div>
+  <div class="sec"><button class="btn big danger" data-a="del-card" data-id="${c.id}">このカードを削除</button></div>`;
+}
+function offerHtml(o,shop){
+  return `<div class="offer" style="margin-top:10px"><b>${esc(o.title)}</b>${o.body?`<p>${esc(o.body)}</p>`:''}<div class="until">${shop?`${fmtD(o.at)} 配信 ・ `:''}${o.until?`${expired(o.until)?'掲載終了':'掲載期限'}：${esc(o.until.replace(/-/g,'/'))}`:'期限なし'}</div></div>`;
+}
+async function loadOffers(id){
+  try{const s=await getDocs(collection(db,'cards',id,'offers'));C.offers.set(id,s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at));soft()}
+  catch(e){C.offers.set(id,[]);soft()}
+}
+
+/* ----- 個人用 ----- */
+function userScreen(){
+  const v=U.user.view;
+  if(v==='scan')return scanScreen();
+  if(v==='detail'&&went(U.user.id))return userDetail(card(U.user.id)||{id:U.user.id,loading:true},went(U.user.id));
+  const f=U.user.folder;
+  const chips=[['all','すべて'],['fav','★ お気に入り'],['date','取得日別'],['place','場所別'],...C.folders.map(x=>['f:'+x.id,x.name])];
+  return `<div class="bar"><h1>マイカード</h1><button class="btn pri" data-a="scan">QRを読み取る</button></div>
+  <div class="chips">${chips.map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-a="folder" data-v="${esc(k)}">${esc(l)}</button>`).join('')}<button class="chip" data-a="folder-new">＋ フォルダ</button></div>
+  ${C.walletLoaded?walletBody(f):'<div class="loading">読み込み中…</div>'}`;
+}
+function entries(){return [...C.wallet.entries()].map(([id,w])=>({cardId:id,...w})).filter(w=>card(w.cardId)).sort((a,b)=>b.at-a.at)}
+function witem(w){
+  const c=card(w.cardId),lo=c.latestOffer,newOffer=lo&&!expired(lo.until);
+  return `<div class="item" data-a="open-w" data-id="${c.id}">${cardBox(c,fullW())}<div class="meta"><span class="nm">${w.fav?'<span class="star">★</span> ':''}${esc(c.name||'')}</span>${newOffer?'<span class="badge">おすすめあり</span>':''}<span class="dt">${fmtD(w.at)}</span></div></div>`;
+}
+function walletBody(f){
+  const all=entries();let list=all,head='';
+  if(f==='fav')list=all.filter(w=>w.fav);
+  if(f.startsWith('f:')){const id=f.slice(2);list=all.filter(w=>(w.folders||[]).includes(id));
+    if(C.folders.some(x=>x.id===id))head=`<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="linkbtn" data-a="folder-del" data-id="${id}">このフォルダを削除</button></div>`}
+  if(f==='date'||f==='place'){
+    if(!all.length)return emptyW();
+    const m=new Map();all.forEach(w=>{const k=f==='date'?fmtD(w.at):(card(w.cardId).area||'エリア未設定');if(!m.has(k))m.set(k,[]);m.get(k).push(w)});
+    let keys=[...m.keys()];if(f==='place')keys.sort((a,b)=>a.localeCompare(b,'ja'));
+    return keys.map(k=>`<div class="grp">${f==='place'?'📍 ':''}${esc(k)} <span>${m.get(k).length}枚</span></div><div class="list">${m.get(k).map(witem).join('')}</div>`).join('');
+  }
+  if(!list.length)return head+emptyW(f);
+  return head+`<div class="list">${list.map(witem).join('')}</div>`;
+}
+function emptyW(f){
+  const msg=f==='fav'?'お気に入りはまだありません。<br>カードを開いて「お気に入り」を押すとここに入ります。':f&&f.startsWith('f:')?'このフォルダは空です。<br>カードを開いて「フォルダ」から追加できます。':'まだカードがありません。<br>お店のQRコードを読み取ってみましょう。';
+  return `<div class="empty">${msg}</div>`;
+}
+function userDetail(c,w){
+  const back=`<div class="bar"><button class="back" data-a="back-user">← 戻る</button><h2>${esc(c.name||'')}</h2><span class="sp"></span></div>`;
+  if(c.loading)return back+'<div class="loading">読み込み中…</div>';
+  const rows=[['業種',c.category],['エリア',c.area],['住所',c.address],['電話',c.tel],['営業時間',c.hours],['Web・SNS',c.web]].filter(r=>r[1]);
+  const fnames=C.folders.filter(f=>(w.folders||[]).includes(f.id)).map(f=>f.name);
+  const offers=C.offers.get(c.id);
+  return back+`${cardBox(c,fullW())}
+  <div class="sec acts">${c.gone?'':`<button class="btn ${w.fav?'on':''}" data-a="fav" data-id="${c.id}">${w.fav?'★ お気に入り済み':'☆ お気に入り'}</button><button class="btn" data-a="folders" data-id="${c.id}">フォルダ${fnames.length?`（${fnames.length}）`:''}</button>`}
+  <button class="btn danger" data-a="remove-w" data-id="${c.id}" style="grid-column:1/-1">カードを削除</button></div>
+  ${offers&&offers.length?`<div class="sec"><h3>お店からのおすすめ</h3>${offers.map(o=>offerHtml(o,false)).join('')}</div>`:''}
+  ${rows.length?`<div class="sec"><h3>お店の情報</h3><dl class="info-list" style="margin:0">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`:''}
+  <div class="sec"><h3>このカードについて</h3><dl class="info-list" style="margin:0"><div><dt>取得日時</dt><dd>${fmtDT(w.at)}</dd></div><div><dt>場所</dt><dd>${esc(c.area||'未設定')}</dd></div>${fnames.length?`<div><dt>フォルダ</dt><dd>${fnames.map(esc).join('、')}</dd></div>`:''}</dl>
+  <p class="muted">お店がカードを更新すると、ここにも自動で反映されます。</p></div>`;
+}
+function scanScreen(){
+  const recent=C.recent;
+  return `<div class="bar"><button class="back" data-a="back-user">← 戻る</button><h2>QRコードを読み取る</h2><span class="sp"></span></div>
+  <div id="cam-wrap">${cam?camHtml():`<div class="scanbox"><div style="font-size:36px">📷</div><b>お店のQRコードを読み取る</b>
+  <button class="btn pri" data-a="cam-start">カメラを起動</button>
+  <label class="btn">写真から読み取る<input type="file" accept="image/*" data-up="scan" hidden></label>
+  <span class="muted">スマホの標準カメラでQRを読み取っても、このアプリが開いてカードが保存されます。</span></div>`}</div>
+  <div id="scan-st" class="muted" style="text-align:center;margin-top:8px"></div>
+  <div class="sec"><h3>テスト用：最近作られたカード</h3><p class="muted" style="margin:-4px 0 10px">1台で試すときは、ここから読み取った場面を再現できます。</p>
+  ${recent==null?'<p class="muted">読み込み中…</p>':recent.length?recent.map(c=>`<div class="demo"><div class="qr" data-qr="${esc(qrText(c.id))}" data-size="56"></div><div class="tx"><b>${esc(c.name||'（店名なし）')}</b><span class="muted">${esc(c.area||'エリア未設定')}</span></div>${went(c.id)?'<span class="muted">取得済み</span>':`<button class="btn sm" data-a="demo-scan" data-id="${c.id}">読み取る</button>`}</div>`).join(''):'<p class="muted">まだカードがありません。「お店用アプリ」で作ってみてください。</p>'}</div>`;
+}
+const camHtml=()=>`<div class="cam"><video id="cam-v" playsinline muted autoplay></video><div class="frame"></div></div><div style="text-align:center;margin-top:10px"><button class="btn" data-a="cam-stop">カメラを止める</button></div>`;
+async function loadRecent(){
+  try{const s=await getDocs(query(collection(db,'cards'),orderBy('updatedAt','desc'),limit(20)));C.recent=s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.error(e);C.recent=[]}
+  soft();
+}
+async function startCam(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('この端末ではカメラを使えません。写真から読み取ってください');return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    cam={stream,raf:0,cv:document.createElement('canvas'),t:0};
+    $('cam-wrap').innerHTML=camHtml();
+    const v=$('cam-v');v.srcObject=stream;await v.play().catch(()=>{});
+    const tick=ts=>{
+      if(!cam)return;cam.raf=requestAnimationFrame(tick);
+      if(ts-cam.t<180||v.readyState<2||!window.jsQR)return;cam.t=ts;
+      const sc=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*sc),h=Math.round(v.videoHeight*sc);
+      cam.cv.width=w;cam.cv.height=h;const cx=cam.cv.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);
+      const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
+      if(r&&r.data){const id=parseScan(r.data);if(id){stopCam();addToWallet(id)}else{const st=$('scan-st');if(st)st.textContent='ショップカードのQRコードではないようです'}}
+    };
+    cam.raf=requestAnimationFrame(tick);
+  }catch(e){console.error(e);cam=null;toast('カメラを起動できませんでした。写真から読み取ってください')}
+}
+function stopCam(){if(!cam)return;cancelAnimationFrame(cam.raf);cam.stream.getTracks().forEach(t=>t.stop());cam=null}
+function parseScan(t){
+  try{const u=new URL(t);const id=u.searchParams.get('card');if(id&&/^[a-z0-9]{6,30}$/i.test(id))return id}catch(e){}
+  const m=String(t).match(/^shopcard:([a-z0-9]{6,30})$/i);return m?m[1]:null;
+}
+async function decodeScan(file){
+  const st=$('scan-st');if(st)st.textContent='読み取り中…';
+  try{
+    if(!window.jsQR)throw new Error('lib');
+    const url=URL.createObjectURL(file),img=new Image();
+    await new Promise((ok,ng)=>{img.onload=ok;img.onerror=ng;img.src=url});
+    const sc=Math.min(1,1200/Math.max(img.width,img.height)),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'attemptBoth'});
+    if(!r){if(st)st.textContent='QRコードが見つかりませんでした。もう少し近づけて撮影してください。';return}
+    const id=parseScan(r.data);
+    if(!id){if(st)st.textContent='ショップカードのQRコードではないようです。';return}
+    addToWallet(id);
+  }catch(e){if(st)st.textContent='画像を読み取れませんでした。'}
+}
+async function addToWallet(id){
+  if(!C.user){pendingCard=id;return}
+  try{
+    const d=await getDoc(doc(db,'cards',id));
+    if(!d.exists()){toast('このカードは見つかりませんでした');return}
+    C.cards.set(id,{id,...d.data()});
+    U.mode='user';
+    if(went(id)){toast('このカードはすでに保存されています');openUserDetail(id);return}
+    await setDoc(doc(db,'users',C.user.uid,'wallet',id),{at:Date.now(),fav:false,folders:[]});
+    C.wallet.set(id,{at:Date.now(),fav:false,folders:[]});
+    openUserDetail(id);
+    const c=card(id);
+    modal(`<h3>カードを保存しました</h3>${cardBox(c,Math.min(fullW()-32,416))}<p class="muted">「取得日別」「場所別（${esc(c.area||'エリア未設定')}）」に自動で整理されます。</p><div class="acts"><button class="btn" data-a="fav" data-id="${id}" data-close="1">☆ お気に入りに追加</button><button class="btn pri" data-a="close">OK</button></div>`,true);
+  }catch(e){fail(e)}
+}
+function openUserDetail(id){U.user={view:'detail',id,folder:U.user.folder};C.offers.delete(id);render();window.scrollTo(0,0);loadOffers(id)}
+
+/* ---------- 共通 ---------- */
+function modal(html,center){$('modal').innerHTML=`<div class="ov${center?' center':''}" data-ov="1"><div class="sheet">${html}</div></div>`;mountQR($('modal'))}
+function closeModal(){$('modal').innerHTML=''}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
+function readImg(file,max,type,q){return new Promise((ok,ng)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);ok(cv.toDataURL(type,q||.82))};img.onerror=ng;img.src=url})}
+async function upload(kind,file){
+  if(!file)return;
+  if(kind==='scan')return decodeScan(file);
+  try{
+    if(kind==='logo'){U.edit.logo=await readImg(file,200,'image/png');render();return}
+    if(kind==='bgimg'){U.edit.design.bgImg=await readImg(file,640,'image/jpeg',.75);refreshCanvas();refreshPanel();return}
+    if(kind==='el-img'){const src=await readImg(file,260,'image/png'),id=uid();U.edit.design.els.push({id,type:'img',x:200,y:30,w:110,src});U.sel=id;refreshCanvas();refreshPanel();return}
+  }catch(e){toast('画像を読み込めませんでした')}
+}
+function folderModal(id){
+  const w=went(id);if(!w)return;
+  modal(`<h3>フォルダに追加</h3>${C.folders.map(f=>`<label class="check"><input type="checkbox" data-a="ftoggle" data-id="${id}" data-fid="${f.id}" ${(w.folders||[]).includes(f.id)?'checked':''}>${esc(f.name)}</label>`).join('')||'<p class="muted">まだフォルダがありません。</p>'}
+  <div class="row" style="margin-top:12px"><input id="nf" maxlength="20" placeholder="新しいフォルダ名" style="flex:1;border:1px solid #d9d5cb;border-radius:10px;padding:10px 12px"><button class="btn" data-a="fcreate" data-id="${id}">作成</button></div>
+  <div style="margin-top:16px"><button class="btn pri big" data-a="close-r">完了</button></div>`);
+}
+const wref=id=>doc(db,'users',C.user.uid,'wallet',id);
+const authMsg=c=>({'auth/invalid-credential':'メールアドレスかパスワードが違います','auth/wrong-password':'メールアドレスかパスワードが違います','auth/user-not-found':'メールアドレスかパスワードが違います','auth/email-already-in-use':'このメールアドレスはすでに登録されています。「ログイン」からお入りください','auth/weak-password':'パスワードは6文字以上にしてください','auth/invalid-email':'メールアドレスの形式が正しくありません','auth/operation-not-allowed':'Firebaseで「メール/パスワード」のログインが有効になっていません','auth/too-many-requests':'しばらく時間をおいてからお試しください','auth/network-request-failed':'通信に失敗しました'}[c]||'ログインできませんでした（'+c+'）');
+
+const act={
+  mode:d=>{U.mode=d.v;try{localStorage.setItem('sc-mode',d.v)}catch(e){}closeModal();render();window.scrollTo(0,0)},
+  'auth-tab':d=>{U.authTab=d.v;render()},
+  logout:async()=>{U.shop={view:'list'};U.edit=null;await signOut(auth).catch(fail)},
+  'new-card':()=>{U.edit=newDraft();U.sel=null;U.shop.view='edit';render();window.scrollTo(0,0)},
+  'open-shop':d=>{U.shop={view:'detail',id:d.id};C.offers.delete(d.id);render();window.scrollTo(0,0);loadOffers(d.id)},
+  'back-shop':()=>{U.shop={view:'list'};render()},
+  'edit-card':d=>{const c=card(d.id);U.edit={id:c.id};CARD_FIELDS.forEach(k=>U.edit[k]=clone(c[k]===undefined?null:c[k]));['name','catch','category','area','address','tel','hours','web'].forEach(k=>U.edit[k]=U.edit[k]||'');U.sel=null;U.shop.view='edit';render();window.scrollTo(0,0)},
+  'cancel-edit':()=>{const e=U.edit;U.shop=e.isNew?{view:'list'}:{view:'detail',id:e.id};U.edit=null;render()},
+  tpl:d=>{U.edit.template=d.v;render()},
+  color:d=>{U.edit.color=d.v;render()},
+  'logo-clear':()=>{U.edit.logo=null;render()},
+  emode:d=>{const e=U.edit;if(d.v==='free'&&!e.design)initFree(e);e.mode=d.v;U.sel=null;render()},
+  'add-text':()=>{const id=uid();U.edit.design.els.push({id,type:'text',x:30,y:90,text:'テキスト',size:16,color:'#222222',bold:false,font:'Noto Sans JP'});U.sel=id;refreshCanvas();refreshPanel()},
+  bold:()=>{const el=selEl();if(el){el.bold=!el.bold;refreshCanvas();refreshPanel()}},
+  'del-el':()=>{const d=U.edit.design;d.els=d.els.filter(x=>x.id!==U.sel);U.sel=null;refreshCanvas();refreshPanel()},
+  'bg-clear':()=>{U.edit.design.bgImg=null;refreshCanvas();refreshPanel()},
+  'save-card':async()=>{
+    const e=U.edit;if(!e.name.trim()){toast('店名を入力してください');const i=document.querySelector('[data-f=name]');if(i)i.focus();return}
+    const data={ownerUid:C.user.uid,updatedAt:Date.now()};CARD_FIELDS.forEach(k=>data[k]=e[k]===undefined?null:e[k]);
+    const old=card(e.id);data.createdAt=old&&old.createdAt||Date.now();if(old&&old.latestOffer)data.latestOffer=old.latestOffer;
+    if(JSON.stringify(data).length>MAXDOC){toast('画像が大きすぎます。画像を減らすか、別の画像にしてください');return}
+    U.busy=true;render();
+    try{await setDoc(doc(db,'cards',e.id),data);C.cards.set(e.id,{id:e.id,...data});if(!C.myIds.includes(e.id))C.myIds.push(e.id);
+      U.busy=false;U.edit=null;U.shop={view:'detail',id:e.id};render();window.scrollTo(0,0);loadOffers(e.id);toast(e.isNew?'カードを作成しました':'カードを更新しました')}
+    catch(err){U.busy=false;render();fail(err)}
+  },
+  'show-qr':d=>{const c=card(d.id);modal(`<div style="text-align:center"><div style="font-size:13px;color:#7a766d">カードを受け取ってください</div><h3 style="font-size:22px;margin:6px 0 16px">${esc(c.name)}</h3><div class="qr" data-qr="${esc(qrText(c.id))}" data-size="240" style="display:inline-block"></div><p class="muted">スマホのカメラで読み取ると、<br>お店のカードが保存されます。</p><button class="btn big" data-a="close">閉じる</button></div>`,true)},
+  'del-card':d=>modal(`<h3>このカードを削除しますか？</h3><p class="muted">お客さまのアプリでも、このカードは「削除されました」と表示されます。</p><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn danger" data-a="del-ok" data-id="${d.id}">削除する</button></div>`,true),
+  'del-ok':async d=>{
+    try{const s=await getDocs(collection(db,'cards',d.id,'offers'));for(const o of s.docs)await deleteDoc(doc(db,'cards',d.id,'offers',o.id));
+      await deleteDoc(doc(db,'cards',d.id));C.myIds=C.myIds.filter(x=>x!==d.id);C.cards.delete(d.id);closeModal();U.shop={view:'list'};render();toast('カードを削除しました')}
+    catch(e){fail(e)}
+  },
+  'offer-new':d=>{U.pending={cardId:d.id};modal(`<h3>おすすめ情報を配信</h3>
+    <label class="field"><span>タイトル（必須）</span><input id="o-t" maxlength="40" placeholder="例：秋限定 栗のモンブラン"></label>
+    <label class="field"><span>内容</span><textarea id="o-b" rows="4" maxlength="500" placeholder="例：ドリンクとセットで100円引き"></textarea></label>
+    <label class="field"><span>掲載期限（任意）</span><input id="o-u" type="date"></label>
+    <div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn pri" data-a="offer-next">次へ</button></div>`)},
+  'offer-next':()=>{
+    const t=$('o-t').value.trim();if(!t){toast('タイトルを入力してください');$('o-t').focus();return}
+    Object.assign(U.pending,{title:t,body:$('o-b').value.trim(),until:$('o-u').value});
+    modal(`<h3>配信内容の確認</h3>${offerHtml({...U.pending,at:Date.now()},false)}
+    <div class="price"><span>配信料金（1回）</span><b>¥${PRICE}</b></div>
+    <p class="muted">このカードを保存しているお客さまのアプリに届きます。</p>
+    <div class="note">試作版のため、実際の請求は発生しません。製品版ではここでカード決済などを行います。</div>
+    <div class="acts" style="margin-top:14px"><button class="btn" data-a="close">やめる</button><button class="btn pri" data-a="offer-pay">支払って配信する</button></div>`);
+  },
+  'offer-pay':async()=>{
+    const p=U.pending,o={title:p.title,body:p.body,until:p.until,at:Date.now()};
+    try{await setDoc(doc(db,'cards',p.cardId,'offers',uid()),o);
+      await setDoc(doc(db,'cards',p.cardId),{latestOffer:{title:o.title,until:o.until,at:o.at}},{merge:true});
+      const c=card(p.cardId);if(c)c.latestOffer={title:o.title,until:o.until,at:o.at};
+      U.pending=null;closeModal();loadOffers(p.cardId);toast('おすすめ情報を配信しました')}
+    catch(e){fail(e)}
+  },
+  scan:()=>{U.user.view='scan';C.recent=null;render();window.scrollTo(0,0);loadRecent()},
+  'cam-start':()=>startCam(),
+  'cam-stop':()=>{stopCam();render()},
+  'back-user':()=>{stopCam();U.user.view='wallet';render()},
+  'demo-scan':d=>addToWallet(d.id),
+  folder:d=>{U.user.folder=d.v;render()},
+  'folder-new':()=>modal(`<h3>新しいフォルダ</h3><label class="field"><span>フォルダ名</span><input id="nf2" maxlength="20" placeholder="例：仕事用、行きたいお店"></label><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn pri" data-a="folder-create">作成</button></div>`),
+  'folder-create':async()=>{const n=$('nf2').value.trim();if(!n){toast('フォルダ名を入力してください');return}const id=uid();
+    try{await setDoc(doc(db,'users',C.user.uid,'folders',id),{name:n,at:Date.now()});closeModal();U.user.folder='f:'+id;render()}catch(e){fail(e)}},
+  'folder-del':async d=>{
+    try{await deleteDoc(doc(db,'users',C.user.uid,'folders',d.id));
+      for(const [cid,w] of C.wallet)if((w.folders||[]).includes(d.id))await setDoc(wref(cid),{folders:w.folders.filter(x=>x!==d.id)},{merge:true});
+      U.user.folder='all';render();toast('フォルダを削除しました（カードは残ります）')}catch(e){fail(e)}
+  },
+  'open-w':d=>openUserDetail(d.id),
+  fav:async d=>{const w=went(d.id);if(!w)return;const v=!w.fav;
+    try{await setDoc(wref(d.id),{fav:v},{merge:true});w.fav=v;if(d.close)closeModal();render();toast(v?'お気に入りに追加しました':'お気に入りから外しました')}catch(e){fail(e)}},
+  'remove-w':d=>modal(`<h3>カードを削除しますか？</h3><p class="muted">もう一度お店のQRコードを読み取れば、また保存できます。</p><div class="acts"><button class="btn" data-a="close">やめる</button><button class="btn danger" data-a="remove-ok" data-id="${d.id}">削除する</button></div>`,true),
+  'remove-ok':async d=>{try{await deleteDoc(wref(d.id));C.wallet.delete(d.id);closeModal();U.user.view='wallet';render()}catch(e){fail(e)}},
+  folders:d=>folderModal(d.id),
+  ftoggle:async d=>{const w=went(d.id);if(!w)return;const cur=w.folders||[];const nx=cur.includes(d.fid)?cur.filter(x=>x!==d.fid):[...cur,d.fid];
+    try{await setDoc(wref(d.id),{folders:nx},{merge:true});w.folders=nx}catch(e){fail(e)}},
+  fcreate:async d=>{const n=$('nf').value.trim();if(!n)return;const id=uid();
+    try{await setDoc(doc(db,'users',C.user.uid,'folders',id),{name:n,at:Date.now()});const w=went(d.id);const nx=[...(w.folders||[]),id];await setDoc(wref(d.id),{folders:nx},{merge:true});w.folders=nx;
+      if(!C.folders.some(f=>f.id===id))C.folders.push({id,name:n,at:Date.now()});folderModal(d.id)}catch(e){fail(e)}},
+  'close-r':()=>{closeModal();render()},
+  close:()=>closeModal(),
+};
+
+document.addEventListener('click',e=>{
+  const ov=e.target.closest('[data-ov]');
+  if(ov&&e.target===ov){closeModal();return}
+  const t=e.target.closest('[data-a]');if(!t)return;
+  if(t.tagName==='INPUT'&&t.type==='checkbox'){act[t.dataset.a]&&act[t.dataset.a](t.dataset);return}
+  const f=act[t.dataset.a];if(f){e.preventDefault();f(t.dataset)}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='auth-form')return;e.preventDefault();
+  const em=$('a-email').value.trim(),pw=$('a-pass').value,er=$('a-err');
+  U.busy=true;
+  try{
+    if(U.authTab==='register')await createUserWithEmailAndPassword(auth,em,pw);
+    else await signInWithEmailAndPassword(auth,em,pw);
+    U.busy=false;
+  }catch(err){U.busy=false;if(er)er.textContent=authMsg(err.code)}
+});
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.f&&U.edit){U.edit[d.f]=t.value;refreshPreview()}
+  else if(d.ep){const el=selEl();if(!el)return;el[d.ep]=(d.ep==='size'||d.ep==='w')?+t.value:t.value;refreshCanvas()}
+  else if(d.ff&&U.edit){U.edit.design[d.ff]=t.value;refreshCanvas()}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.up){upload(t.dataset.up,t.files&&t.files[0]);t.value=''}});
+document.addEventListener('pointerdown',e=>{
+  const fc=e.target.closest('#fc');if(!fc||!U.edit)return;
+  const node=e.target.closest('[data-eid]');
+  if(!node){if(U.sel){U.sel=null;refreshCanvas();refreshPanel()}return}
+  e.preventDefault();
+  const el=U.edit.design.els.find(x=>x.id===node.dataset.eid);if(!el)return;
+  const changed=U.sel!==el.id;U.sel=el.id;
+  fc.querySelectorAll('.fe').forEach(n=>n.classList.toggle('sel',n===node));
+  drag={el,node,sx:e.clientX,sy:e.clientY,x:el.x,y:el.y,s:fullW()/W};
+  if(changed)refreshPanel();
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;const el=drag.el;
+  el.x=Math.round(Math.max(-60,Math.min(W-10,drag.x+(e.clientX-drag.sx)/drag.s)));el.y=Math.round(Math.max(-40,Math.min(H-10,drag.y+(e.clientY-drag.sy)/drag.s)));
+  drag.node.style.left=el.x+'px';drag.node.style.top=el.y+'px';
+});
+const endDrag=()=>{drag=null};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+window.addEventListener('resize',()=>{const w=fullW();if(Math.abs(w-lastW)>2){lastW=w;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(U.shop.view==='edit'&&U.mode==='shop')return;render()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
+render();
+</script>
+</body>
+</html>
