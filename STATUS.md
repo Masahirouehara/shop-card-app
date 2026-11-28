@@ -58,7 +58,7 @@
 
 ### B. まだ終わっていない準備
 
-- [ ] Firebase の「Firestore → ルール」に `firestore.rules` の中身を貼って「公開」（**済んだか未確認**）
+- [ ] Firebase の「Firestore → ルール」に `firestore.rules` の中身を貼って「公開」（**未実施**）
 - [ ] お店用 Web 版の公開方法を決める
   - 案1：リポジトリを Public にして GitHub Pages を有効化（Settings → Pages → `main` / `(root)`）→ https://masahirouehara.github.io/shop-card-app/web/
   - 案2：Private のまま Firebase Hosting で公開（パソコンに Node.js と Firebase CLI が必要）
