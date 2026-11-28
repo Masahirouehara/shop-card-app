@@ -55,7 +55,7 @@ App Store / Google Play に出すための個人用アプリです。お店用�
 
 ### ビルドまでの準備
 
-1. Firebase コンソールで Android アプリ（パッケージ名 `com.masahirouehara.shopcard`）と iOS アプリ（バンドルID `com.masahirouehara.shopcard`）を登録し、`google-services.json` と `GoogleService-Info.plist` の値を `mobile/lib/firebase_options.dart` に入れる
+1. （済）Firebase に Android・iOS アプリを登録し、値を `mobile/lib/firebase_options.dart` に入れた
 2. [Codemagic](https://codemagic.io) に GitHub アカウントでサインアップし、このリポジトリを追加する
 3. ワークフロー「Android テスト版（APK）」を実行すると、Android スマホに入れて試せる APK ができる
 4. iOS は Apple Developer Program 登録後、Codemagic に App Store Connect の API キーを登録してから「iOS（TestFlight）」を実行する

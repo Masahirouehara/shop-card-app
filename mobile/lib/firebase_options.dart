@@ -1,6 +1,5 @@
 // Firebase の接続設定。
-// Android / iOS の値は、Firebase コンソールで各アプリを登録したあとに入れる。
-// （google-services.json と GoogleService-Info.plist の値から作る）
+// Android / iOS の値は、google-services.json と GoogleService-Info.plist から取ったもの。
 // これらはアプリに埋め込む前提の公開情報で、データはセキュリティルールで守る。
 
 import 'package:firebase_core/firebase_core.dart';
@@ -29,10 +28,10 @@ class DefaultFirebaseOptions {
     storageBucket: 'shop-card-app-123fc.firebasestorage.app',
   );
 
-  // TODO: Firebase コンソールで iOS アプリ（バンドルID com.masahirouehara.shopcard）を登録して値を入れる
+  // GoogleService-Info.plist（バンドルID com.masahirouehara.shopcard）の値
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'IOS_API_KEY',
-    appId: 'IOS_APP_ID',
+    apiKey: 'AIzaSyDurKSjYOM-_MbIg6oO33fEjq9dk6II-5c',
+    appId: '1:233835195759:ios:1113ccdf4a217dd4d6cc9a',
     messagingSenderId: '233835195759',
     projectId: projectId,
     storageBucket: 'shop-card-app-123fc.firebasestorage.app',
