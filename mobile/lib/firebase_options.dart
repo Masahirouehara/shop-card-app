@@ -20,10 +20,10 @@ class DefaultFirebaseOptions {
     }
   }
 
-  // TODO: Firebase コンソールで Android アプリ（パッケージ名 com.masahirouehara.shopcard）を登録して値を入れる
+  // google-services.json（パッケージ名 com.masahirouehara.shopcard）の値
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'ANDROID_API_KEY',
-    appId: 'ANDROID_APP_ID',
+    apiKey: 'AIzaSyBaCX_1T6gaXjd9-hip-s5pFxZjZDo3qMI',
+    appId: '1:233835195759:android:3d983b1f1edca338d6cc9a',
     messagingSenderId: '233835195759',
     projectId: projectId,
     storageBucket: 'shop-card-app-123fc.firebasestorage.app',
