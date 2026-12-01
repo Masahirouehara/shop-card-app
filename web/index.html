@@ -73,6 +73,18 @@ button{cursor:pointer}
 .t-wa .nm{left:28px;top:44px;font-size:26px;font-weight:700;color:#2b2b2b;max-width:220px}
 .t-wa .cp{left:28px;top:88px;font-size:11.5px;color:#444;width:250px;line-height:1.5}
 .t-wa .info{left:28px;bottom:18px;font-size:9.5px;color:#555}
+.tpl img.ph{right:0;top:0;bottom:0;width:116px;height:206px;object-fit:cover}
+.tpl.hp .nm{max-width:184px;font-size:20px}
+.tpl.hp .cp{width:184px}
+.tpl.hp .info{max-width:184px;overflow:hidden}
+.t-simple.hp .lg,.t-modern.hp .lg{right:10px;top:10px;width:40px;height:40px;border:2px solid #fff}
+.t-wa.hp .seal{right:10px;top:10px;width:40px;height:40px;font-size:20px;border:2px solid #fff}
+.t-wa.hp .fr{right:124px}
+.t-modern.hp .info{right:128px}
+.t-cafe.hp .nm{max-width:116px;font-size:18px;top:32px}
+.t-cafe.hp .cat{max-width:116px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.t-cafe.hp .cp{width:194px}
+.t-cafe.hp .info{max-width:194px}
 .free{position:absolute;inset:0;background-size:cover;background-position:center}
 .fe{position:absolute;white-space:pre;line-height:1.35;user-select:none;-webkit-user-select:none}
 img.fe{height:auto;display:block;pointer-events:none}
@@ -184,7 +196,7 @@ const W=340,H=206,PRICE=300,MAXDOC=900000;
 const TPLS=[['simple','シンプル'],['cafe','カフェ'],['modern','モダン'],['wa','和風']];
 const COLORS=['#2f3a8f','#1f2a44','#8a5a3b','#9b2d30','#2e7d5b','#c47f17','#c2185b','#444444'];
 const FONTS=[['Noto Sans JP','ゴシック'],['Zen Maru Gothic','丸ゴシック'],['Shippori Mincho','明朝']];
-const CARD_FIELDS=['mode','template','color','name','catch','category','area','address','tel','hours','web','logo','design'];
+const CARD_FIELDS=['mode','template','color','name','catch','category','area','address','tel','hours','web','logo','photo','design'];
 const SITE=location.origin+location.pathname;
 const $=id=>document.getElementById(id);
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
@@ -250,12 +262,12 @@ function soft(){
 /* ---------- カード描画 ---------- */
 function infoLines(c){return [c.address,c.tel&&('TEL '+c.tel),c.hours,c.web].filter(Boolean).slice(0,3).map(esc).join('<br>')}
 function tplInner(c){
-  const t=c.template||'simple',lg=c.logo,n=esc(c.name||'店名'),cp=esc(c.catch),cat=esc(c.category),inf=infoLines(c);
+  const t=c.template||'simple',lg=c.logo,ph=c.photo,hp=ph?' hp':'',pimg=ph?`<img class="ph" src="${ph}">`:'',n=esc(c.name||'店名'),cp=esc(c.catch),cat=esc(c.category),inf=infoLines(c);
   const st=`style="--c:${esc(c.color||'#333')}"`;
-  if(t==='cafe')return `<div class="tpl t-cafe" ${st}><div style="position:absolute;inset:0;background:var(--c);opacity:.10"></div><div class="mk">${lg?`<img src="${lg}">`:esc(initial(c))}</div><div class="nm">${n}</div><div class="cat">${cat}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
-  if(t==='modern')return `<div class="tpl t-modern" ${st}><div class="nm">${n}</div><div class="cat">${cat}</div><div class="ln"></div><div class="cp">${cp}</div>${lg?`<img class="lg" src="${lg}">`:''}<div class="info">${inf}</div></div>`;
-  if(t==='wa')return `<div class="tpl t-wa" ${st}><div class="fr"></div><div class="seal">${lg?`<img src="${lg}">`:esc(initial(c))}</div><div class="cat">${cat}</div><div class="nm">${n}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
-  return `<div class="tpl t-simple" ${st}><div class="stripe"></div>${lg?`<img class="lg" src="${lg}">`:''}<div class="cat">${cat}</div><div class="nm">${n}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
+  if(t==='cafe')return `<div class="tpl t-cafe${hp}" ${st}><div style="position:absolute;inset:0;background:var(--c);opacity:.10"></div>${pimg}<div class="mk">${lg?`<img src="${lg}">`:esc(initial(c))}</div><div class="nm">${n}</div><div class="cat">${cat}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
+  if(t==='modern')return `<div class="tpl t-modern${hp}" ${st}>${pimg}<div class="nm">${n}</div><div class="cat">${cat}</div><div class="ln"></div><div class="cp">${cp}</div>${lg?`<img class="lg" src="${lg}">`:''}<div class="info">${inf}</div></div>`;
+  if(t==='wa')return `<div class="tpl t-wa${hp}" ${st}><div class="fr"></div>${pimg}<div class="seal">${lg?`<img src="${lg}">`:esc(initial(c))}</div><div class="cat">${cat}</div><div class="nm">${n}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
+  return `<div class="tpl t-simple${hp}" ${st}><div class="stripe"></div>${pimg}${lg?`<img class="lg" src="${lg}">`:''}<div class="cat">${cat}</div><div class="nm">${n}</div><div class="cp">${cp}</div><div class="info">${inf}</div></div>`;
 }
 function freeInner(c,editing){
   const d=c.design||{bg:'#fff',els:[]};
@@ -318,7 +330,7 @@ function shopScreen(){
   :`<div class="empty">まだカードがありません。<br>テンプレートを選んで、数分でお店のカードが作れます。</div>`}</div>
   <div class="acct"><span>${esc(C.user.email||'')}</span><button class="linkbtn" data-a="logout">ログアウト</button></div>`;
 }
-function newDraft(){return {id:uid(),isNew:true,mode:'template',template:'simple',color:COLORS[0],name:'',catch:'',category:'',area:'',address:'',tel:'',hours:'',web:'',logo:null,design:null}}
+function newDraft(){return {id:uid(),isNew:true,mode:'template',template:'simple',color:COLORS[0],name:'',catch:'',category:'',area:'',address:'',tel:'',hours:'',web:'',logo:null,photo:null,design:null}}
 function initFree(e){
   const c=e.color||'#333';
   e.design={bg:'#ffffff',bgImg:null,els:[
@@ -346,8 +358,10 @@ function tplPanel(){
   <div class="tpls">${TPLS.map(([k,l])=>`<button class="tp ${e.template===k?'on':''}" data-a="tpl" data-v="${k}">${cardBox(Object.assign({},e,{template:k,mode:'template'}),132)}${l}</button>`).join('')}</div>
   <h3 style="margin:12px 0 8px;font-size:14px">テーマカラー</h3>
   <div class="swatches">${COLORS.map(c=>`<button class="sw ${e.color===c?'on':''}" style="background:${c}" data-a="color" data-v="${c}" aria-label="${c}"></button>`).join('')}<input type="color" data-f="color" value="${esc(e.color)}" aria-label="色を選ぶ"></div>
-  <h3 style="margin:14px 0 8px;font-size:14px">ロゴ・写真</h3>
-  <div class="row"><label class="btn sm">画像を選ぶ<input type="file" accept="image/*" data-up="logo" hidden></label>${e.logo?'<button class="btn sm" data-a="logo-clear">外す</button>':'<span class="muted">なしでも作れます</span>'}</div></div>`;
+  <h3 style="margin:14px 0 8px;font-size:14px">ロゴ</h3>
+  <div class="row"><label class="btn sm">画像を選ぶ<input type="file" accept="image/*" data-up="logo" hidden></label>${e.logo?'<button class="btn sm" data-a="logo-clear">外す</button>':'<span class="muted">なしでも作れます</span>'}</div>
+  <h3 style="margin:14px 0 8px;font-size:14px">写真</h3>
+  <div class="row"><label class="btn sm">写真を選ぶ<input type="file" accept="image/*" data-up="photo" hidden></label>${e.photo?'<button class="btn sm" data-a="photo-clear">外す</button>':'<span class="muted">お店や商品の写真をカードの右側に入れられます（なしでも作れます）</span>'}</div></div>`;
 }
 function freePanel(){
   const e=U.edit,d=e.design,el=d.els.find(x=>x.id===U.sel);
@@ -517,6 +531,7 @@ async function upload(kind,file){
   if(kind==='scan')return decodeScan(file);
   try{
     if(kind==='logo'){U.edit.logo=await readImg(file,200,'image/png');render();return}
+    if(kind==='photo'){U.edit.photo=await readImg(file,480,'image/jpeg',.78);render();return}
     if(kind==='bgimg'){U.edit.design.bgImg=await readImg(file,640,'image/jpeg',.75);refreshCanvas();refreshPanel();return}
     if(kind==='el-img'){const src=await readImg(file,260,'image/png'),id=uid();U.edit.design.els.push({id,type:'img',x:200,y:30,w:110,src});U.sel=id;refreshCanvas();refreshPanel();return}
   }catch(e){toast('画像を読み込めませんでした')}
@@ -542,6 +557,7 @@ const act={
   tpl:d=>{U.edit.template=d.v;render()},
   color:d=>{U.edit.color=d.v;render()},
   'logo-clear':()=>{U.edit.logo=null;render()},
+  'photo-clear':()=>{U.edit.photo=null;render()},
   emode:d=>{const e=U.edit;if(d.v==='free'&&!e.design)initFree(e);e.mode=d.v;U.sel=null;render()},
   'add-text':()=>{const id=uid();U.edit.design.els.push({id,type:'text',x:30,y:90,text:'テキスト',size:16,color:'#222222',bold:false,font:'Noto Sans JP'});U.sel=id;refreshCanvas();refreshPanel()},
   bold:()=>{const el=selEl();if(el){el.bold=!el.bold;refreshCanvas();refreshPanel()}},

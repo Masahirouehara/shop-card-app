@@ -90,16 +90,42 @@ class CardView extends StatelessWidget {
   Widget _text(String s, TextStyle st, {double? width, int maxLines = 1, TextAlign align = TextAlign.left}) =>
       SizedBox(width: width, child: Text(s, style: st, maxLines: maxLines, overflow: TextOverflow.ellipsis, textAlign: align, softWrap: maxLines > 1));
 
+  /// 写真の幅（右側の帯）。写真があるときは文字の幅をこの分だけ狭くする。
+  static const double kPhotoW = 116;
+
   Widget _template() {
     final c = parseColor(card.str('color'));
     final t = card.str('template');
     final name = card.name.isEmpty ? '店名' : card.name;
     final info = _info.join('\n');
+    final photo = dataUrlBytes(card.data['photo'] as String?);
+    final hp = photo != null;
+    final logo = dataUrlBytes(card.data['logo'] as String?);
+    final photoStrip = photo != null
+        ? Positioned(right: 0, top: 0, bottom: 0, width: kPhotoW, child: Image.memory(photo, fit: BoxFit.cover, gaplessPlayback: true))
+        : null;
+    // 写真があるときの文字幅（左端の位置ごと）
+    double tw(double left, double normal) => hp ? kCardW - kPhotoW - left - 12 : normal;
+    Widget onPhotoBadge(Widget child, {bool circle = false}) => Positioned(
+          right: 10,
+          top: 10,
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.white, width: 2),
+              shape: circle ? BoxShape.circle : BoxShape.rectangle,
+              borderRadius: circle ? null : BorderRadius.circular(8),
+            ),
+            child: circle ? ClipOval(child: child) : ClipRRect(borderRadius: BorderRadius.circular(6), child: child),
+          ),
+        );
     switch (t) {
       case 'cafe':
         const f = 'Zen Maru Gothic';
         return Stack(children: [
           Positioned.fill(child: Container(color: Color.alphaBlend(c.withValues(alpha: 0.10), Colors.white))),
+          if (photoStrip != null) photoStrip,
           Positioned(
             left: 22, top: 22,
             child: ClipOval(
@@ -107,60 +133,70 @@ class CardView extends StatelessWidget {
                   child: _logoOr(Text(_initial, style: font(f, 28, color: Colors.white, bold: true, height: 1)))),
             ),
           ),
-          Positioned(left: 100, top: 28, child: _text(name, font(f, 22, color: c, bold: true, height: 1.3), width: 220)),
-          Positioned(left: 101, top: 62, child: _text(card.str('category'), font(f, 10, color: const Color(0xFF8A7967)), width: 220)),
-          Positioned(left: 22, top: 100, child: _text(card.str('catch'), font(f, 11.5, color: const Color(0xFF5A4636), height: 1.5), width: 296, maxLines: 2)),
-          Positioned(left: 22, bottom: 14, child: Text(info, style: font('Noto Sans JP', 9.5, color: const Color(0xFF6B5A4A), height: 1.6))),
+          Positioned(left: 100, top: hp ? 32 : 28, child: _text(name, font(f, hp ? 18 : 22, color: c, bold: true, height: 1.3), width: hp ? kPhotoW : 220)),
+          Positioned(left: 101, top: 62, child: _text(card.str('category'), font(f, 10, color: const Color(0xFF8A7967)), width: hp ? kPhotoW : 220)),
+          Positioned(left: 22, top: 100, child: _text(card.str('catch'), font(f, 11.5, color: const Color(0xFF5A4636), height: 1.5), width: tw(22, 296) + 6, maxLines: 2)),
+          Positioned(left: 22, bottom: 14, child: SizedBox(width: hp ? tw(22, 0) + 6 : null, child: Text(info, softWrap: false, overflow: TextOverflow.clip, style: font('Noto Sans JP', 9.5, color: const Color(0xFF6B5A4A), height: 1.6)))),
         ]);
       case 'modern':
         const f = 'Noto Sans JP';
-        final logo = dataUrlBytes(card.data['logo'] as String?);
         return Container(
           color: c,
           child: Stack(children: [
-            Positioned(left: 24, top: 22, child: _text(name, font(f, 26, color: Colors.white, bold: true, height: 1.3), width: 220)),
-            Positioned(left: 25, top: 62, child: _text(card.str('category'), font(f, 10, color: Colors.white70, spacing: 2), width: 220)),
+            if (photoStrip != null) photoStrip,
+            Positioned(left: 24, top: 22, child: _text(name, font(f, hp ? 20 : 26, color: Colors.white, bold: true, height: 1.3), width: tw(24, 220))),
+            Positioned(left: 25, top: 62, child: _text(card.str('category'), font(f, 10, color: Colors.white70, spacing: 2), width: tw(25, 220))),
             Positioned(left: 24, top: 86, child: Container(width: 32, height: 3, color: Colors.white60)),
-            Positioned(left: 24, top: 98, child: _text(card.str('catch'), font(f, 11, color: Colors.white.withValues(alpha: .9), height: 1.5), width: 210, maxLines: 2)),
+            Positioned(left: 24, top: 98, child: _text(card.str('catch'), font(f, 11, color: Colors.white.withValues(alpha: .9), height: 1.5), width: tw(24, 210), maxLines: 2)),
             if (logo != null)
-              Positioned(right: 24, top: 24, child: ClipOval(child: Image.memory(logo, width: 52, height: 52, fit: BoxFit.cover))),
-            Positioned(right: 24, bottom: 16, child: Text(info, textAlign: TextAlign.right, style: font(f, 9.5, color: Colors.white.withValues(alpha: .85), height: 1.6))),
+              hp
+                  ? onPhotoBadge(Image.memory(logo, fit: BoxFit.cover), circle: true)
+                  : Positioned(right: 24, top: 24, child: ClipOval(child: Image.memory(logo, width: 52, height: 52, fit: BoxFit.cover))),
+            Positioned(
+              right: hp ? kPhotoW + 12 : 24,
+              bottom: 16,
+              child: SizedBox(
+                width: hp ? tw(24, 0) : null,
+                child: Text(info, textAlign: TextAlign.right, softWrap: false, overflow: TextOverflow.clip, style: font(f, 9.5, color: Colors.white.withValues(alpha: .85), height: 1.6)),
+              ),
+            ),
           ]),
         );
       case 'wa':
         const f = 'Shippori Mincho';
+        final seal = Container(color: c, alignment: Alignment.center,
+            child: _logoOr(Text(_initial, style: font(f, hp ? 20 : 24, color: Colors.white, bold: true, height: 1))));
         return Container(
           color: const Color(0xFFF7F3EA),
           child: Stack(children: [
-            Positioned.fill(left: 8, top: 8, right: 8, bottom: 8,
+            Positioned.fill(left: 8, top: 8, right: hp ? kPhotoW + 8 : 8, bottom: 8,
                 child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: c.withValues(alpha: .45))))),
-            Positioned(
-              right: 24, top: 24,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: Container(width: 46, height: 46, color: c, alignment: Alignment.center,
-                    child: _logoOr(Text(_initial, style: font(f, 24, color: Colors.white, bold: true, height: 1)))),
-              ),
-            ),
-            Positioned(left: 28, top: 26, child: _text(card.str('category'), font(f, 10, color: c, spacing: 2), width: 220)),
-            Positioned(left: 28, top: 42, child: _text(name, font(f, 26, color: const Color(0xFF2B2B2B), bold: true, height: 1.3), width: 220)),
-            Positioned(left: 28, top: 86, child: _text(card.str('catch'), font(f, 11.5, color: const Color(0xFF444444), height: 1.5), width: 250, maxLines: 2)),
-            Positioned(left: 28, bottom: 18, child: Text(info, style: font(f, 9.5, color: const Color(0xFF555555), height: 1.6))),
+            if (photoStrip != null) photoStrip,
+            if (hp)
+              onPhotoBadge(seal)
+            else
+              Positioned(right: 24, top: 24, child: ClipRRect(borderRadius: BorderRadius.circular(4), child: SizedBox(width: 46, height: 46, child: seal))),
+            Positioned(left: 28, top: 26, child: _text(card.str('category'), font(f, 10, color: c, spacing: 2), width: tw(28, 220))),
+            Positioned(left: 28, top: 42, child: _text(name, font(f, hp ? 20 : 26, color: const Color(0xFF2B2B2B), bold: true, height: 1.3), width: tw(28, 220))),
+            Positioned(left: 28, top: 86, child: _text(card.str('catch'), font(f, 11.5, color: const Color(0xFF444444), height: 1.5), width: tw(28, 250), maxLines: 2)),
+            Positioned(left: 28, bottom: 18, child: SizedBox(width: hp ? tw(28, 0) : null, child: Text(info, softWrap: false, overflow: TextOverflow.clip, style: font(f, 9.5, color: const Color(0xFF555555), height: 1.6)))),
           ]),
         );
       default:
         const f = 'Noto Sans JP';
-        final logo = dataUrlBytes(card.data['logo'] as String?);
         return Container(
           color: Colors.white,
           child: Stack(children: [
             Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 10, color: c)),
+            if (photoStrip != null) photoStrip,
             if (logo != null)
-              Positioned(right: 20, top: 20, child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.memory(logo, width: 56, height: 56, fit: BoxFit.cover))),
-            Positioned(left: 28, top: 20, child: _text(card.str('category'), font(f, 10, color: c, bold: true, spacing: 1.2), width: 230)),
-            Positioned(left: 28, top: 36, child: _text(name, font(f, 24, bold: true, height: 1.3), width: 230)),
-            Positioned(left: 28, top: 76, child: _text(card.str('catch'), font(f, 11, color: const Color(0xFF555555), height: 1.5), width: 230, maxLines: 2)),
-            Positioned(left: 28, bottom: 16, child: Text(info, style: font(f, 9.5, color: const Color(0xFF444444), height: 1.6))),
+              hp
+                  ? onPhotoBadge(Image.memory(logo, fit: BoxFit.cover))
+                  : Positioned(right: 20, top: 20, child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.memory(logo, width: 56, height: 56, fit: BoxFit.cover))),
+            Positioned(left: 28, top: 20, child: _text(card.str('category'), font(f, 10, color: c, bold: true, spacing: 1.2), width: tw(28, 230))),
+            Positioned(left: 28, top: 36, child: _text(name, font(f, hp ? 20 : 24, bold: true, height: 1.3), width: tw(28, 230))),
+            Positioned(left: 28, top: 76, child: _text(card.str('catch'), font(f, 11, color: const Color(0xFF555555), height: 1.5), width: tw(28, 230), maxLines: 2)),
+            Positioned(left: 28, bottom: 16, child: SizedBox(width: hp ? tw(28, 0) : null, child: Text(info, softWrap: false, overflow: TextOverflow.clip, style: font(f, 9.5, color: const Color(0xFF444444), height: 1.6)))),
           ]),
         );
     }
